@@ -8,6 +8,8 @@ keine Lizenz, keine externen Libraries**.
 
 `index.html` mit Chrome, Edge oder Firefox öffnen (Doppelklick genügt). Kein Server, keine Installation.
 
+Beim Laden einer Datei erscheint ein Vollbild-Ladefenster mit aktuellem Schritt und Abbrechen-Schaltfläche.
+
 ## Wichtig: AVI funktioniert jetzt
 
 Chrome/Edge/Firefox können die MJPEG-AVIs vieler FPV-Goggles **nicht** abspielen – die Datei
@@ -47,6 +49,10 @@ die Szene ist klar erkennbar. Preset **Regenbogen AVI** lädt die passenden Wert
 - Der Viewer zeigt das **fertige, hochskalierte Ergebnis** im Vergleich zum Original und
   zeichnet beim Umschalten von 2× auf 3×/4× (HiRes) automatisch neu.
 - Für maximale Detailrekonstruktion: Preset **„DJI-Look (KI, AVI)"** (Multi-Frame-Superres).
+- Für schwächere Rechner gibt es **„Schnellmodus (Low-End)"**: maximal 2×, keine
+  Multi-Frame-Superres und keine teuren Schärfe-/Grading-Durchläufe. AUTO aktiviert ihn auf
+  sehr schwacher Hardware automatisch (CPU/RAM-Merkmale des Browsers); er kann auch manuell
+  ein- oder ausgeschaltet werden. Ausgabe-FPS lassen sich zusätzlich reduzieren.
 
 ## KI-Superresolution ohne API-Key (neu)
 
@@ -114,7 +120,7 @@ zuverlässig auf 2560×1920; Umschalten 2×/3×/4× wurde geprüft.
 - **Viewer**: vertikaler/horizontaler Split, Zoom, Blinkvergleich, Vollbild, Frame-Schritt.
 - **Export-Optionen**: VP9/VP8, vier Qualitätsstufen, Opus-Bitrate, horizontales Spiegeln,
   Crop auf 16:9 / 4:3 / 1:1 / 2.39:1, Frame-Schritt 1–4.
-- **Presets** (12 mitgeliefert + eigene, lokal gespeichert), helles/dunkles Design.
+- **Presets** (13 mitgeliefert + eigene, lokal gespeichert), helles/dunkles Design.
 - **Statistik als CSV**, Sprung zur schlimmsten Stelle, Ergebnisliste mit Downloads.
 
 ## Workflow
@@ -167,6 +173,8 @@ zuverlässig auf 2560×1920; Umschalten 2×/3×/4× wurde geprüft.
   erscheint eine klare Meldung statt einer hängenden Oberfläche.
 - **AVI-Ton-Bug behoben**: 8-kHz-PCM wurde vorher als 48 kHz interpretiert und lief 6× zu schnell.
   Jetzt wird sauber auf 48 kHz resampelt (lineare Interpolation), Opus-Dauer stimmt mit dem Bild überein.
+- **Mehrkanal-PCM korrigiert**: Bei Stereo wurde die Samplezahl zuvor anhand der Kanalzahl verdoppelt.
+  Mono und Stereo erhalten jetzt die korrekte Audiolänge.
 - **VP9-Level & Bitrate**: werden aus der Ausgabeauflösung berechnet (Level 1.0–6.0), Bitrate auf
   30 Mbit/s begrenzt; nicht unterstützte Kombinationen fallen automatisch auf VP8 zurück.
 - **Frame-Schritt**: Zeitstempel wachsen jetzt mit dem Schritt, sonst wäre ein Export mit
@@ -178,6 +186,12 @@ zuverlässig auf 2560×1920; Umschalten 2×/3×/4× wurde geprüft.
 - **Live-Vorschau**: Änderungen an Klarheit, Schärfe, Sättigung, Weißabgleich, Autokontrast,
   Modus und Upscale-Stufe zeichnen den Viewer sofort neu (entprellt). Vorher passierte bei
   diesen Reglern sichtbar nichts, bis man erneut analysierte.
+- **FPS sauber getrennt**: Quell-FPS werden für Framepositionen und Zeitstempel verwendet;
+  eine manuelle FPS-Auswahl beeinflusst nur das Ausgabe-Raster. Ein 25-fps-Export aus einer
+  30-fps-Quelle liest damit weiterhin die Frames zum richtigen Zeitpunkt.
+- **Dateiwechsel abgesichert**: Ein verspäteter AVI-Scan oder Bild-Decode darf nicht mehr die
+  anschließend ausgewählte Datei überschreiben. Entfernen einer Datei während der Verarbeitung
+  ist blockiert; gelöschte Export-Ergebnisse geben ihre Blob-URL frei.
 - **Splitvergleich synchronisiert**: Bei schnellem Scrubben konnten verspätete Bild-Decodes
   zuvor eine Seite mit einem älteren Frame überschreiben. Vorschauen laden jetzt separat und
   übernehmen Original und bereinigtes Bild gemeinsam; nur die jüngste Anforderung darf zeichnen.
