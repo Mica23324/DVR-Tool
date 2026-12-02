@@ -285,6 +285,10 @@
           <label>Sättigung <b id="satV">110 %</b></label>
           <input type="range" id="sat" min="50" max="160" value="110">
         </div>
+        <div class="field">
+          <label>Klarheit / Mikrokontrast <b id="clarityV">25 %</b></label>
+          <input type="range" id="clarity" min="0" max="100" value="25">
+        </div>
         <div class="hint">Der Upscaler läuft erst nach der Reparatur – dabei bleiben die Glitch-Korrektur schnell und die Ausgabe detailreich.</div>
       </div>
 
@@ -458,7 +462,7 @@ const $ = s => document.querySelector(s);
 const el = {};
 ["file","drop","filelist","fileCount","fileinfo","demo","clearFiles","presets","savePreset","resetSettings",
  "modus","staerke","sens","block","guard","blockMatch","dust","autoOsd","osd","osdTop","osdBot","crop","flip",
-  "upscale","filter","temporalDetail","denoise","unsharp","autoContrast","sat","trad","lumaFix","srSharp","savePng","gain","autoMode","autoRun","wb",
+  "upscale","filter","temporalDetail","denoise","unsharp","autoContrast","sat","clarity","trad","lumaFix","srSharp","savePng","gain","autoMode","autoRun","wb",
  "inPoint","outPoint","setIn","setOut","resetTrim","fpsSel","step","fastSeek","codec","quality","ton","abitrate",
  "analyse","export","batch","abort","progress","progressBar","progressText","progressPct","log",
  "theme","helpBtn","helpModal","helpClose","splitV","splitH","zoomIn","zoomOut","zoomReset","flicker","fullscreen",
@@ -480,23 +484,23 @@ const PRESET_DEFAULTS = {
   "Nur Farbe": {modus:"color",staerke:70,sens:40,block:1,guard:75,blockMatch:false,dust:false,autoOsd:true},
   "Sanft": {modus:"smart",staerke:50,sens:30,block:1,guard:85,blockMatch:false,dust:false,autoOsd:true},
   "Upscale HD": {modus:"smart",staerke:75,sens:50,block:1,guard:70,blockMatch:true,dust:false,
-    autoOsd:true,upscale:2,filter:"high",temporalDetail:true,denoise:30,unsharp:45,autoContrast:true,sat:110},
+    autoOsd:true,upscale:2,filter:"high",temporalDetail:true,denoise:30,unsharp:45,autoContrast:true,sat:110,clarity:25},
   "Regenbogen AVI": {modus:"rainbow",trad:4,sat:115,lumaFix:false,autoOsd:true,upscale:2,
-    filter:"high",temporalDetail:false,denoise:0,unsharp:35,autoContrast:true,wb:true},
+    filter:"high",temporalDetail:false,denoise:0,unsharp:35,autoContrast:true,wb:true,clarity:28},
   "KI Superres 2×": {modus:"smart",upscale:2,filter:"superres",srSharp:35,trad:4,
-    temporalDetail:false,denoise:20,unsharp:0,autoContrast:true,sat:110,wb:true},
+    temporalDetail:false,denoise:20,unsharp:0,autoContrast:true,sat:110,wb:true,clarity:22},
   "HiRes 3× (AVI)": {modus:"rainbow",trad:5,upscale:3,filter:"high",unsharp:30,
-    temporalDetail:false,denoise:0,autoContrast:true,sat:115,lumaFix:false,autoOsd:true,wb:true},
+    temporalDetail:false,denoise:0,autoContrast:true,sat:115,lumaFix:false,autoOsd:true,wb:true,clarity:28},
   "HiRes 4× Ultra (AVI)": {modus:"rainbow",trad:5,upscale:4,filter:"high",unsharp:30,
-    temporalDetail:false,denoise:0,autoContrast:true,sat:115,lumaFix:false,autoOsd:true,wb:true},
+    temporalDetail:false,denoise:0,autoContrast:true,sat:115,lumaFix:false,autoOsd:true,wb:true,clarity:30},
   "DJI-Look (KI, AVI)": {modus:"rainbow",trad:5,upscale:2,filter:"superres",srSharp:22,
-    temporalDetail:false,denoise:0,unsharp:0,autoContrast:true,sat:118,lumaFix:false,autoOsd:true,wb:true}
+    temporalDetail:false,denoise:0,unsharp:0,autoContrast:true,sat:118,lumaFix:false,autoOsd:true,wb:true,clarity:35}
 };
 
 const state = {
   files:[], index:-1, url:null, ready:false, busy:false, abort:false, type:"video",
   sourceType:"video", avi:null,
-  PW:640, PH:360, fps:30, duration:0, zoom:1, horiz:false,
+  PW:640, PH:360, fps:30, autoFps:30, duration:0, zoom:1, horiz:false, loadGen:0,
   buffer:[], scores:[], thumbs:[], flaggedBlocks:0, totalBlocks:0,
   playhead:0, inT:0, outT:0, lastT:null, osdMask:null,
   results:[], dlURLs:[], csv:null, worstIdx:0
@@ -550,7 +554,8 @@ function P(){
     up:UPSCALE[+el.upscale.value], filter:el.filter.value,
     temporalDetail:el.temporalDetail.checked, denoise:+el.denoise.value/100,
     unsharp:+el.unsharp.value/100, autoContrast:el.autoContrast.checked,
-    sat:+el.sat.value/100, radius:+el.trad.value, lumaFix:el.lumaFix.checked,
+    sat:+el.sat.value/100, clarity:+el.clarity.value/100,
+    radius:+el.trad.value, lumaFix:el.lumaFix.checked,
     upscale:+el.upscale.value, wb:el.wb.checked,
     srSharp:+el.srSharp.value/100, gain:Math.pow(10,+el.gain.value/20) };
 }
@@ -562,7 +567,7 @@ function syncLabels(){
   $("#upV").textContent=UPSCALE[+el.upscale.value]+"×"+(+el.upscale.value>=3?" HiRes":"");
   $("#denoiseV").textContent=el.denoise.value+" %";
   $("#unsharpV").textContent=el.unsharp.value+" %";
-  $("#satV").textContent=el.sat.value+" %";
+  $("#satV").textContent=el.sat.value+" %"; $("#clarityV").textContent=el.clarity.value+" %";
   $("#tradV").textContent=el.trad.value+" Frames";
   $("#srSharpV").textContent=el.srSharp.value+" %";
   $("#gainV").textContent=(+el.gain.value>0?"+":"")+el.gain.value+" dB";
@@ -576,10 +581,23 @@ function syncLabels(){
   el.bitrateHint.textContent="≈ "+(br/1e6).toFixed(2)+" Mbit/s bei "+ow+"×"+oh+" / "+state.fps+" fps";
   $("#upInfo").textContent=state.PW+"×"+state.PH+" → "+ow+"×"+oh+" Ausgabe";
 }
-["staerke","sens","block","guard","osdTop","osdBot","quality","abitrate","crop","step","inPoint","outPoint","fpsSel","upscale","denoise","unsharp","sat","filter","trad","srSharp","gain"]
-  .forEach(k=>el[k].addEventListener("input",()=>{ if(k==="upscale"||k==="filter"){setupCanvases();redrawSoon(240);} else syncLabels();
+["staerke","sens","block","guard","osdTop","osdBot","quality","abitrate","crop","step","inPoint","outPoint","fpsSel","upscale","denoise","unsharp","sat","clarity","filter","trad","srSharp","gain"]
+  .forEach(k=>{ const h=()=>{ syncLabels();
+    if(k==="upscale"||k==="filter"){setupCanvases();redrawSoon(240);}
+    else if(k==="fpsSel"){
+      state.fps=el.fpsSel.value==="auto"?(state.autoFps||30):(+el.fpsSel.value||30);
+      if(state.ready)redrawSoon(300);
+    }
+    else if(!["quality","abitrate","step","inPoint","outPoint","gain"].includes(k))redrawSoon(300);
     if(k==="inPoint")state.inT=+el.inPoint.value;
-    if(k==="outPoint")state.outT=+el.outPoint.value; drawTimeline(); }));
+    if(k==="outPoint")state.outT=+el.outPoint.value; drawTimeline(); };
+   el[k].addEventListener("input",h); el[k].addEventListener("change",h); });
+// Look-/Reparatur-Schalter müssen den Viewer sofort neu zeichnen (vorher passierte nichts)
+["wb","autoContrast","temporalDetail","lumaFix","blockMatch","dust","autoOsd","osd","flip"]
+  .forEach(k=>el[k].addEventListener("change",()=>{ syncLabels();
+    if(k==="osd"||k==="autoOsd")state.osdMask=null;
+    redrawSoon(320); }));
+el.modus.addEventListener("change",()=>redrawSoon(320));
 syncLabels();
 
 /* theme */
@@ -624,9 +642,15 @@ function renderFiles(){
     d.className="filerow"+(i===state.index?" active":"");
     d.innerHTML='<span>'+(f.type==="image"?"🖼":"🎬")+'</span><span class="nm">'+esc(f.file.name)+
       '</span><span class="sz">'+(f.file.size/1048576).toFixed(1)+'M</span><span class="x">✕</span>';
-    d.onclick=e=>{ if(e.target.classList.contains("x")){ state.files.splice(i,1);
-        if(state.index>=state.files.length) state.index=state.files.length-1; renderFiles();
-        if(state.files.length) select(state.index); else resetAll(); return; }
+   d.onclick=e=>{ if(state.busy)return; if(e.target.classList.contains("x")){
+        const wasActive=i===state.index;
+        state.files.splice(i,1);
+        if(i<state.index)state.index--;
+        else if(wasActive)state.index=Math.min(i,state.files.length-1);
+        renderFiles();
+        if(state.files.length&& (wasActive||i<state.index+1))select(state.index);
+        else if(!state.files.length){state.index=-1;resetAll();}
+        return; }
       select(i); };
     el.filelist.appendChild(d);
   });
@@ -647,9 +671,9 @@ el.clearFiles.onclick=()=>{ if(state.busy)return; if(state.url)URL.revokeObjectU
   state.files=[]; state.index=-1; resetAll(); renderFiles(); };
 
 function resetAll(){
-  state.ready=false; state.scores=[]; state.thumbs=[]; state.buffer=[]; state.playhead=0;
-  state.inT=0; state.outT=0; state.osdMask=null; state.csv=null;
-  state.avi=null; state.sourceType="video";
+  state.ready=false; state.scores=[]; state.thumbs=[]; state.buffer=[]; state.cleanBuf=[]; state.playhead=0;
+  state.inT=0; state.outT=0; state.osdMask=null; state.csv=null; state.viewCache=null;
+   state.avi=null; state.sourceType="video";state.autoFps=30;state.fps=30;state.fpsDone=false;
   el.inPoint.value=0; el.outPoint.value=0; el.empty.style.display="grid";
   el.empty.textContent="Datei laden · analysieren · dann hier vergleichen";
   el.fileinfo.textContent="Kein Clip aktiv.";
@@ -746,7 +770,7 @@ async function parseAvi(file){
     try{ if(a.n<=pcm.length-off){pcm.set(new Uint8Array(buf,a.o,a.n),off);off+=a.n;} }catch(e){}
    }
    if(off===0){audio=null;}
-   const pd=new DataView(pcm.buffer),perCh=Math.floor(total/align)*ch;
+    const pd=new DataView(pcm.buffer),perCh=Math.floor(total/align);
    try{
     const ACtx=window.AudioContext||window.webkitAudioContext;
     const ctx=new ACtx(),ab=ctx.createBuffer(ch,perCh,sr);ctx.close().catch(()=>{});
@@ -792,12 +816,12 @@ function applyAuto(){
   el.lumaFix.checked=false;el.autoOsd.checked=true;el.osd.checked=true;
   el.upscale.value="2";el.filter.value="high";el.unsharp.value="40";
   el.temporalDetail.checked=false;el.denoise.value="0";
-  el.autoContrast.checked=true;el.wb.checked=true;el.sat.value="115";el.gain.value="0";
-  log("AUTO: analoges AVI erkannt → Regenbogen-Reparatur + 2× Lanczos-Upscale + Autokontrast + Weißabgleich (KI-Superres optional als Preset)");
+  el.autoContrast.checked=true;el.wb.checked=true;el.sat.value="115";el.clarity.value="30";el.gain.value="0";
+  log("AUTO: analoges AVI erkannt → Regenbogen-Reparatur + 2× Lanczos-Upscale + Autokontrast + Weißabgleich + Klarheit (KI-Superres optional als Preset)");
  }else{
   el.modus.value="smart";el.upscale.value="2";el.filter.value="superres";
   el.srSharp.value="30";el.temporalDetail.checked=true;el.denoise.value="20";
-  el.unsharp.value="0";el.autoContrast.checked=true;el.sat.value="110";
+  el.unsharp.value="0";el.autoContrast.checked=true;el.sat.value="110";el.clarity.value="22";
   log("AUTO: Standard-Kette → Glitch-Reparatur + 2× KI-Superres");
  }
  setupCanvases();
@@ -809,8 +833,9 @@ function targetSize(vw,vh,cr){
   return [Math.max(2,Math.round(w/2)*2),Math.max(2,Math.round(h/2)*2)];
 }
 async function select(i){
-  if(state.busy)return;
-  state.index=i; const f=state.files[i]; if(!f)return;
+ if(state.busy)return;
+ const gen=++state.loadGen;
+ state.index=i; const f=state.files[i]; if(!f)return;
   if(state.url)URL.revokeObjectURL(state.url);
   state.url=URL.createObjectURL(f.file); state.type=f.type; state.ready=false;
   state.avi=null; state.sourceType="video";
@@ -818,25 +843,29 @@ async function select(i){
   el.video.pause(); el.video.removeAttribute("src"); el.video.load();
   el.fileinfo.textContent="Datei: "+f.file.name+" · "+(f.file.size/1048576).toFixed(1)+" MB · wird geprüft …";
   const head=new Uint8Array(await f.file.slice(0,12).arrayBuffer());
+  if(gen!==state.loadGen||state.files[state.index]!==f)return;
   const isAvi=head.length>=12&&String.fromCharCode(head[0],head[1],head[2],head[3])==="RIFF"&&
     String.fromCharCode(head[8],head[9],head[10],head[11])==="AVI ";
   if(isAvi){
    try{
     log("AVI-Scan gestartet …");
-    const tParse=performance.now();
-    state.avi=await parseAvi(f.file);
+     const tParse=performance.now();
+     const parsed=await parseAvi(f.file);
+     if(gen!==state.loadGen||state.files[state.index]!==f)return;
+     state.avi=parsed;
     log("AVI-Scan fertig in "+Math.round(performance.now()-tParse)+" ms");
     state.sourceType="avi";
     if(!el.autoMode.checked)el.modus.value="rainbow";
-    state.duration=state.avi.frames.length/state.avi.fps;
-    state.fps=state.avi.fps; state.fpsDone=true;
+     state.duration=state.avi.frames.length/state.avi.fps;
+     state.fps=state.autoFps=state.avi.fps; state.fpsDone=true;
     const cr=cropRect(state.avi.W,state.avi.H,el.crop.value);
     [state.PW,state.PH]=targetSize(state.avi.W,state.avi.H,cr);
     state.cropSrc=cr; state.srcW=state.avi.W; state.srcH=state.avi.H;
     setupCanvases();
     if(el.autoMode.checked)applyAuto();
-    state.outT=state.duration; el.outPoint.value=state.duration.toFixed(1);
-    const bmp=await decodeAviFrame(0);
+     state.outT=state.duration; el.outPoint.value=state.duration.toFixed(1);
+     const bmp=await decodeAviFrame(0);
+     if(gen!==state.loadGen||state.files[state.index]!==f){if(bmp.close)bmp.close();return;}
     el.rawCanvas.getContext("2d").drawImage(bmp,cr.x,cr.y,cr.w,cr.h,0,0,state.PW,state.PH);
     bmp.close();
     el.cleanCanvas.getContext("2d").drawImage(el.rawCanvas,0,0);
@@ -848,14 +877,16 @@ async function select(i){
       (state.avi.audio?" · Ton":"");
     log("AVI erkannt: "+state.avi.frames.length+" MJPEG-Frames, "+state.fps.toFixed(1)+" fps, "+
       state.avi.W+"×"+state.avi.H+(state.avi.audio?", PCM-Ton":""));
-   }catch(e){ state.avi=null; state.sourceType="video";
+    }catch(e){ if(gen!==state.loadGen)return; state.avi=null; state.sourceType="video";
      log("AVI-Decoder: "+e.message+" – versuche den Browser-Dekoder."); }
    if(state.sourceType==="avi")return;
   }
   el.video.src=state.url; el.video.load();
   if(state.type==="image"){
-    const im=new Image(); im.onload=()=>{
-      state.duration=0; state.PW=im.naturalWidth; state.PH=im.naturalHeight; state.fps=30;
+     const im=new Image(); im.onload=()=>{
+       if(gen!==state.loadGen||state.files[state.index]!==f)return;
+       state.duration=0; state.PW=im.naturalWidth; state.PH=im.naturalHeight; state.fps=30;
+       state.autoFps=30;
       setupCanvases();
       el.rawCanvas.getContext("2d").drawImage(im,0,0,state.PW,state.PH);
       el.cleanCanvas.getContext("2d").drawImage(im,0,0,state.PW,state.PH);
@@ -863,30 +894,36 @@ async function select(i){
       el.viewInfo.textContent="Standbild – Modus „Film“ empfohlen";
       log("Bild geladen: "+state.PW+"×"+state.PH);
     };
-    im.onerror=()=>log("Bild konnte nicht geladen werden.");
+     im.onerror=()=>{if(gen===state.loadGen)log("Bild konnte nicht geladen werden.");};
     im.src=state.url;
   }
 }
 el.video.onloadedmetadata=async()=>{
-  const v=el.video, curFile=state.files[state.index]?.file;
+  const v=el.video, gen=state.loadGen, selected=state.files[state.index],curFile=selected?.file;
   let dur=v.duration;
   if(!isFinite(dur)||dur<=0){ dur=v.buffered.length?v.buffered.end(v.buffered.length-1):0; }
-  state.duration=isFinite(dur)?Math.max(0,dur):0;
   const vw=v.videoWidth, vh=v.videoHeight;
+  if(!vw||!vh)return;
+  state.duration=isFinite(dur)?Math.max(0,dur):0;
   const cr=cropRect(vw,vh,el.crop.value);
   const [w,h]=targetSize(vw,vh,cr);
   state.PW=w; state.PH=h; state.cropSrc=cr; state.srcW=vw; state.srcH=vh;
   setupCanvases();
-  el.fileinfo.textContent=(state.files[state.index]?state.files[state.index].file.name:"Video")+
+  state.ready=false;state.fpsDone=false;
+  let detected=30;
+  try{detected=await detectFps();}catch(e){detected=30;}
+  if(gen!==state.loadGen||selected!==state.files[state.index]||
+     (curFile&&state.files[state.index]?.file!==curFile))return;
+  state.autoFps=detected;
+  state.fps=el.fpsSel.value==="auto"?detected:(+el.fpsSel.value||detected);
+  el.fileinfo.textContent=(selected?selected.file.name:"Video")+
     " · "+vw+"×"+vh+" · "+fmt(state.duration)+" · verarbeitet "+w+"×"+h;
-  state.ready=true; state.fpsDone=false; renderFiles();
-  if(el.fpsSel.value==="auto"){ try{ state.fps=await detectFps(); }catch(e){ state.fps=30; } }
-  else state.fps=+el.fpsSel.value;
-  if(curFile && state.files[state.index]?.file!==curFile)return;
+  state.ready=true;renderFiles();
   state.fpsDone=true;
   if(el.autoMode.checked)applyAuto();
   state.outT=state.duration; el.outPoint.value=state.duration.toFixed(1); syncLabels();
   log("Metadata: "+vw+"×"+vh+", "+fmt(state.duration)+", "+state.fps+" fps, Ziel "+w+"×"+h);
+  showAt(0).catch(()=>{});
 };
 el.video.onloadeddata=()=>{
  if(!state.ready||state.type!=="video")return;
@@ -1199,6 +1236,25 @@ function unsharpCanvas(cv,amount){
  }
  x.putImageData(orig,0,0);
 }
+// Lokaler Mikrokontrast ("Klarheit"): hebt Strukturen großflächig an, ohne Halos
+// wie eine reine Unsharp Mask. Der Weichzeichner läuft auf 1/4 Größe = günstig.
+function clarityCanvas(cv,amount){
+ if(amount<=0)return;
+ const w=cv.width,h=cv.height,sw=Math.max(2,w>>2),sh=Math.max(2,h>>2);
+ const t=document.createElement("canvas");t.width=sw;t.height=sh;
+ const tc=t.getContext("2d");tc.imageSmoothingEnabled=true;tc.imageSmoothingQuality="high";
+ tc.drawImage(cv,0,0,sw,sh);
+ const x=cv.getContext("2d",{willReadFrequently:true});
+ const orig=x.getImageData(0,0,w,h),d=orig.data;
+ x.clearRect(0,0,w,h);x.imageSmoothingQuality="high";x.drawImage(t,0,0,w,h);
+ const b=x.getImageData(0,0,w,h).data;
+ for(let i=0;i<d.length;i+=4){
+  d[i]  =clamp(d[i]  +(d[i]  -b[i]  )*amount*1.6,0,255);
+  d[i+1]=clamp(d[i+1]+(d[i+1]-b[i+1])*amount*1.6,0,255);
+  d[i+2]=clamp(d[i+2]+(d[i+2]-b[i+2])*amount*1.6,0,255);
+ }
+ x.putImageData(orig,0,0);
+}
 function gradeCanvas(cv,auto,sat,wb){
  if(!auto&&sat===1&&!wb)return;
  const x=cv.getContext("2d",{willReadFrequently:true});
@@ -1220,6 +1276,9 @@ function gradeCanvas(cv,auto,sat,wb){
   kr=1+((avg/(r||1))-1)*.45;kg=1+((avg/(g||1))-1)*.45;kb=1+((avg/(b||1))-1)*.45;
  }
  const sc=hi>lo?255/(hi-lo):1;
+ // Sanfte S-Kurve (16 %): mehr Tiefe und Punch, ohne Lichter auszureißen
+ const lut=new Uint8ClampedArray(256);
+ for(let i=0;i<256;i++){const v=i/255;lut[i]=clamp((v+(v-.5)*4*v*(1-v)*.16)*255,0,255);}
  for(let i=0;i<d.length;i+=4){
   let r=d[i],g=d[i+1],b=d[i+2];
   if(auto){ // nur 55 % Levels, damit dunkle Szenen nicht ausgewaschen werden
@@ -1229,6 +1288,7 @@ function gradeCanvas(cv,auto,sat,wb){
   }
   if(wb){r*=kr;g*=kg;b*=kb;}
   if(sat!==1){const y=.299*r+.587*g+.114*b;r=y+(r-y)*sat;g=y+(g-y)*sat;b=y+(b-y)*sat;}
+  if(auto){r=lut[Math.round(clamp(r,0,255))];g=lut[Math.round(clamp(g,0,255))];b=lut[Math.round(clamp(b,0,255))];}
   d[i]=clamp(r,0,255);d[i+1]=clamp(g,0,255);d[i+2]=clamp(b,0,255);
  }
  x.putImageData(img,0,0);
@@ -1238,15 +1298,15 @@ function superRes(frames,W,H,scale,p,cv){
  if(cv.width!==OW||cv.height!==OH){cv.width=OW;cv.height=OH;}
  const ctx=cv.getContext("2d",{willReadFrequently:true});
  const img=ctx.createImageData(OW,OH),d=img.data;
- const K=frames.length,mid=K>>1,disps=[];
- // grobe Bewegung pro Frame gegen das Mittelframe schätzen
+ const K=frames.length,ci0=(p&&p.centerIdx!=null)?clamp(p.centerIdx|0,0,K-1):(K>>1),disps=[];
+ // grobe Bewegung pro Frame gegen das aktuelle Frame schätzen (centerIdx)
  for(let k=0;k<K;k++){
-  if(k===mid){disps.push({x:0,y:0});continue;}
+  if(k===ci0){disps.push({x:0,y:0});continue;}
   let dx=0,dy=0,n=0;
   for(let gy=0;gy<3;gy++)for(let gx=0;gx<3;gx++){
    const bx=clampi2(Math.floor(W*(gx+1)/4/32)*32,0,W-33);
    const by=clampi2(Math.floor(H*(gy+1)/4/32)*32,0,H-33);
-   const m=matchBlock(frames[k].data,W,H,bx,by,32,frames[mid].data,8);
+   const m=matchBlock(frames[k].data,W,H,bx,by,32,frames[ci0].data,8);
    if(m){dx+=m.x-bx;dy+=m.y-by;n++;}
   }
   disps.push(n?{x:dx/n,y:dy/n}:{x:0,y:0});
@@ -1260,7 +1320,7 @@ function superRes(frames,W,H,scale,p,cv){
   lum.push(L);
  }
  const vals=new Float32Array(K),ci=(v,a,b)=>v<a?a:v>b?b:v;
- const cen=frames[mid].data;
+ const cen=frames[ci0].data;
  function sampL(L,x,y){
   const x0=ci(Math.floor(x),0,W-1),y0=ci(Math.floor(y),0,H-1);
   const x1=Math.min(W-1,x0+1),y1=Math.min(H-1,y0+1);
@@ -1308,6 +1368,7 @@ function enhanceFrame(base,prev,cur,next,p,tw,th,cache){
   const cv=superRes(p.frames,base.width,base.height,tw/base.width,p,cache.up);
   if(p.unsharp>0)unsharpCanvas(cv,p.unsharp);
   gradeCanvas(cv,p.autoContrast,p.sat,p.wb);
+  clarityCanvas(cv,p.clarity||0);
   if(p.flip)flipCanvas(cv);
   return cv;
  }
@@ -1327,6 +1388,7 @@ function enhanceFrame(base,prev,cur,next,p,tw,th,cache){
  ux.drawImage(src,0,0,tw,th);
  unsharpCanvas(cache.up,p.unsharp);
  gradeCanvas(cache.up,p.autoContrast,p.sat,p.wb);
+ clarityCanvas(cache.up,p.clarity||0);
  return cache.up;
 }
 
@@ -1413,6 +1475,7 @@ async function encodeAudio(buf,muxer,abr,gain){
  const sr=buf.sampleRate||48000,ratio=48000/sr;
  const total=Math.max(1,Math.round(buf.length*ratio));
  for(let o=0;o<total;o+=N){
+  if(enc.encodeQueueSize>40)await new Promise(r=>setTimeout(r,4));
   const n=Math.min(N,total-o),d=new Float32Array(n*2);
   if(ratio===1){ // schon 48 kHz: direkt kopieren
    d.set(c0.subarray(o,o+n),0);d.set(c1.subarray(o,o+n),n);
@@ -1486,11 +1549,16 @@ async function buildOsdMask(p,start,end){
 
 /* ---------------- main pass ---------------- */
 async function runPass(kind){
- if(state.busy||!state.ready)return;
- setBusy(true);
- try{ await runPassInner(kind); }
- catch(e){ log("Fehler beim Verarbeiten: "+(e&&e.message||e)); progress(1,"Fehler"); }
- finally{ setBusy(false); }
+  if(state.busy||!state.ready)return;
+  setBusy(true);
+  try{ await runPassInner(kind); }
+  catch(e){ log("Fehler beim Verarbeiten: "+(e&&e.message||e)); progress(1,"Fehler"); }
+  finally{
+   setBusy(false);
+   if(state.ready&&state.type==="video"){
+    try{await showAt(state.playhead);}catch(e){log("Viewer-Neuzeichnung: "+(e.message||e));}
+   }
+  }
 }
 async function runPassInner(kind){
  if(!state.ready)return;
@@ -1514,7 +1582,10 @@ async function runPassInner(kind){
  state.scores=[];state.thumbs=[];state.buffer=[];state.cleanBuf=[];state.flaggedBlocks=0;state.totalBlocks=0;state.worstIdx=0;
  state.frameErrorShown=false;
 
- const rawCtx=el.rawCanvas.getContext("2d",{willReadFrequently:true});
+  // Pass-Decoder nie direkt in den Viewer schreiben lassen: der Viewer zeigt
+  // bei Vorschauen jeweils exakt das zu b.img gehörende Originalbild.
+  const sourceCanvas=document.createElement("canvas");sourceCanvas.width=W;sourceCanvas.height=H;
+  const rawCtx=sourceCanvas.getContext("2d",{willReadFrequently:true});
  const clCtx=el.cleanCanvas.getContext("2d");
  const work=document.createElement("canvas");work.width=W;work.height=H;
  const wctx=work.getContext("2d",{willReadFrequently:true});
@@ -1589,17 +1660,20 @@ async function runPassInner(kind){
    state.cleanBuf.push(res.img);if(state.cleanBuf.length>need+2)state.cleanBuf.shift();
    state.scores.push(res.score);state.flaggedBlocks+=res.flagged;state.totalBlocks+=res.blocks;
    if(res.score>state.scores[state.worstIdx])state.worstIdx=state.scores.length-1;
-   wctx.putImageData(res.img,0,0);
-   const pp=rainbow?{...p,temporalDetail:false,denoise:0}:p;
-   if(p.filter==="superres")pp.frames=state.cleanBuf.slice(-need);
-   const enhanced=enhanceFrame(work,a.img,b.img,c.img,pp,TW,TH,cache);
-   if(kind==="preview"){
-    clCtx.clearRect(0,0,OW,OH);clCtx.drawImage(enhanced,0,0,OW,OH);
-    if(idx%thumbEvery===0){
-     const tc=document.createElement("canvas");tc.width=160;tc.height=90;const tx=tc.getContext("2d");
-     tx.drawImage(el.rawCanvas,0,0,160,90);const r=tx.getImageData(0,0,160,90);
-     tx.clearRect(0,0,160,90);tx.drawImage(el.cleanCanvas,0,0,160,90);
-     state.thumbs.push({t:tUs/1e6,r,c:tx.getImageData(0,0,160,90)});
+    wctx.putImageData(res.img,0,0);
+    const pp=rainbow?{...p,temporalDetail:false,denoise:0}:p;
+   if(p.filter==="superres"){pp.frames=state.cleanBuf.slice(-3);pp.centerIdx=pp.frames.length-1;}
+    const enhanced=enhanceFrame(work,a.img,b.img,c.img,pp,TW,TH,cache);
+    if(kind==="preview"){
+     rawCtx.putImageData(b.img,0,0);
+     el.rawCanvas.getContext("2d").putImageData(b.img,0,0);
+     state.playhead=clamp(b.t/1e6,0,Math.max(0,state.duration-.01));
+     clCtx.clearRect(0,0,OW,OH);clCtx.drawImage(enhanced,0,0,OW,OH);
+     if(idx%thumbEvery===0){
+      const tc=document.createElement("canvas");tc.width=160;tc.height=90;const tx=tc.getContext("2d");
+      tx.drawImage(el.rawCanvas,0,0,160,90);const r=tx.getImageData(0,0,160,90);
+      tx.clearRect(0,0,160,90);tx.drawImage(el.cleanCanvas,0,0,160,90);
+      state.thumbs.push({t:b.t/1e6,r,c:tx.getImageData(0,0,160,90)});
      if(state.thumbs.length>600)state.thumbs.shift();
     }
    }else if(idx%30===0){
@@ -1668,7 +1742,7 @@ async function runPassInner(kind){
    state.cleanBuf.push(res.img);if(state.cleanBuf.length>need+2)state.cleanBuf.shift();
    wctx.putImageData(res.img,0,0);
    const pp=rainbow?{...p,temporalDetail:false,denoise:0}:p;
-   if(p.filter==="superres")pp.frames=state.cleanBuf.slice(-need);
+   if(p.filter==="superres"){pp.frames=state.cleanBuf.slice(-3);pp.centerIdx=pp.frames.length-1;}
    const enhanced=enhanceFrame(work,b.img,b.img,c.img,pp,TW,TH,cache);
    clCtx.clearRect(0,0,OW,OH);clCtx.drawImage(enhanced,0,0,OW,OH);
    if(encoder){
@@ -1769,16 +1843,20 @@ window.addEventListener("resize",drawTimeline);
  });
  el.timeline.addEventListener("pointerup",()=>{mode=null;});
 })();
+let viewRequest=0;
 async function showAt(t){
  if(!state.ready||state.busy||state.type!=="video")return;
+ const request=++viewRequest;
  t=clamp(t,0,Math.max(0,state.duration-.01));state.playhead=t;
  const i=Math.round(t*state.fps);
- const rawCtx=el.rawCanvas.getContext("2d",{willReadFrequently:true});
+ // Jede Vorschau lädt erst in eigene Canvas-Flächen. Schnelle Scrubs/Reglerwechsel
+ // dürfen keine älteren asynchronen Decodes über die neuere Ansicht zeichnen lassen.
+ const rawTmp=document.createElement("canvas");rawTmp.width=state.PW;rawTmp.height=state.PH;
+ const rawCtx=rawTmp.getContext("2d",{willReadFrequently:true});
  const clCtx=el.cleanCanvas.getContext("2d");
  const tmp=document.createElement("canvas");tmp.width=state.PW;tmp.height=state.PH;
  const tx=tmp.getContext("2d",{willReadFrequently:true});
  await loadFrame(i,rawCtx);
- el.scrubRaw.getContext("2d").drawImage(el.rawCanvas,0,0,160,90);
  const prev=await loadFrame(i-1,tx);
  const next=await loadFrame(i+1,tx);
  const cur=await loadFrame(i,tx);
@@ -1800,15 +1878,23 @@ async function showAt(t){
  if(p.filter==="superres"&&svW>state.PW){
   // Viewer: drei bereits bereinigte Frames für die Fusion (kein Rohmaterial!)
   if(p.mode==="rainbow"&&seq.length>=3){
-   pp.frames=[rainbowRepair(seq.slice(0,-1),state.PW,state.PH,p,state.osdMask).img,
-    res.img, rainbowRepair(seq.slice(1),state.PW,state.PH,p,state.osdMask).img];
+   // Fenster exakt um i-1 bzw. i+1 zentrieren (sonst war "prev" das aktuelle Frame)
+   pp.frames=[rainbowRepair(seq.slice(0,-2),state.PW,state.PH,p,state.osdMask).img,
+    res.img, rainbowRepair(seq.slice(2),state.PW,state.PH,p,state.osdMask).img];
+  }else if(seq.length>=3){
+   pp.frames=[cleanFrame(seq[0],seq[0],seq[1],state.PW,state.PH,p,state.osdMask,null).img,
+    res.img, cleanFrame(seq[1],seq[2],seq[2],state.PW,state.PH,p,state.osdMask,null).img];
   }else{
    pp.frames=[res.img];
   }
  }else if(p.filter==="superres")pp.filter="high";
- const enhanced=enhanceFrame(tmp2,prev,cur,next,pp,svW,svH,state.viewCache);
- const [cvW,cvH]=outDims(p);
- clCtx.clearRect(0,0,cvW,cvH);clCtx.drawImage(enhanced,0,0,cvW,cvH);
+  const enhanced=enhanceFrame(tmp2,prev,cur,next,pp,svW,svH,state.viewCache);
+  const [cvW,cvH]=outDims(p);
+  if(request!==viewRequest||!state.ready)return;
+  const rawLayer=el.rawCanvas.getContext("2d");
+  rawLayer.clearRect(0,0,state.PW,state.PH);rawLayer.drawImage(rawTmp,0,0);
+  el.scrubRaw.getContext("2d").drawImage(rawTmp,0,0,160,90);
+  clCtx.clearRect(0,0,cvW,cvH);clCtx.drawImage(enhanced,0,0,cvW,cvH);
  el.scrubClean.getContext("2d").drawImage(el.cleanCanvas,0,0,160,90);
  el.scrubLabR.textContent="Original · "+fmt(t);el.scrubLabC.textContent="Bereinigt · "+fmt(t);
  drawTimeline();
@@ -1847,9 +1933,12 @@ el.savePng.onclick=()=>{
 };
 el.csv.onclick=()=>{if(!state.csv)return;const u=URL.createObjectURL(new Blob([state.csv],{type:"text/csv"}));
  const a=document.createElement("a");a.href=u;a.download="dvr-nogdor-statistik.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);};
-el.jumpWorst.onclick=()=>showAt(state.worstIdx/state.fps);
+el.jumpWorst.onclick=()=>showAt((state.passStart||0)+state.worstIdx/Math.max(1,state.fps));
 el.autoRun.onclick=async()=>{ if(state.busy||!state.ready)return;
- applyAuto(); await runPass("preview"); await runPass("export"); };
+ applyAuto();
+ if(state.duration>90)log("AUTO: langer Clip – für schnellere Tests vorher einen Bereich (Start/Ende) setzen.");
+ log("AUTO: Export mit den besten Einstellungen startet …");
+ await runPass("export"); };
 el.analyse.onclick=()=>runPass("preview");
 el.export.onclick=()=>runPass("export");
 async function waitReady(file,ms){
