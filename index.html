@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DVR Nogdor v2 – FPV DVR Reparatur</title>
+<style>
+  :root{
+    --bg:#0b0e14; --panel:#121824; --panel2:#171f2e; --line:#263349;
+    --txt:#e8eef7; --dim:#93a4bd; --accent:#ff8a3d; --accent2:#ffbe4d;
+    --good:#39d98a; --bad:#ff5470; --blue:#5aa9ff; --shadow:0 10px 35px rgba(0,0,0,.25);
+  }
+  [data-theme="light"]{
+    --bg:#eef1f6; --panel:#ffffff; --panel2:#f3f6fa; --line:#d5dce8;
+    --txt:#1b2433; --dim:#60708a; --accent:#e26a1d; --accent2:#b97b00;
+    --shadow:0 10px 30px rgba(30,45,70,.10);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+    font-family:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.45}
+  a{color:var(--blue)}
+  .app{max-width:1600px;margin:0 auto;padding:22px 20px 70px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+    padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:20px}
+  .brand{display:flex;align-items:center;gap:13px}
+  .logo{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+    background:linear-gradient(145deg,var(--accent),#ff5f4d);color:#16110c;font-weight:900;font-size:20px;
+    box-shadow:0 8px 26px rgba(255,138,61,.25)}
+  h1{margin:0;font-size:24px;letter-spacing:.5px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--dim);font-size:12px;margin-top:1px}
+  .head-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 11px;
+    font-size:11px;color:var(--dim);display:inline-flex;align-items:center;gap:6px}
+  .badge b{color:var(--good)}
+  .layout{display:grid;grid-template-columns:330px minmax(0,1fr);gap:18px;align-items:start}
+  @media(max-width:980px){.layout{grid-template-columns:1fr}}
+  .sidebar{max-height:calc(100vh - 110px);overflow:auto;padding-right:4px}
+  .sidebar::-webkit-scrollbar{width:8px}.sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:14px;box-shadow:var(--shadow)}
+  .card h2{font-size:12px;text-transform:uppercase;letter-spacing:1.1px;color:var(--dim);margin:0 0 12px;
+    display:flex;align-items:center;justify-content:space-between}
+  .card h2 .mini{text-transform:none;letter-spacing:0;font-size:11px;color:var(--accent)}
+  .drop{border:2px dashed #35445e;border-radius:12px;padding:22px 12px;text-align:center;
+    background:var(--panel2);cursor:pointer;transition:.18s}
+  .drop:hover,.drop.over{border-color:var(--accent);background:rgba(255,138,61,.07)}
+  .drop .ic{font-size:28px}
+  .drop b{display:block;margin-top:4px}
+  .drop small{color:var(--dim);font-size:11px}
+  input[type=file]{display:none}
+  .filelist{margin-top:10px;display:flex;flex-direction:column;gap:6px;max-height:150px;overflow:auto}
+  .filerow{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:9px;padding:7px 9px;font-size:12px;cursor:pointer}
+  .filerow.active{border-color:var(--accent);background:rgba(255,138,61,.08)}
+  .filerow .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .filerow .sz{color:var(--dim);font-size:11px}
+  .filerow .x{border:0;background:none;color:var(--dim);cursor:pointer;font-size:15px;line-height:1}
+  .filerow .x:hover{color:var(--bad)}
+  .field{margin-bottom:11px}
+  .field label{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:5px;gap:8px}
+  .field label b{color:var(--accent2);font-variant-numeric:tabular-nums;white-space:nowrap}
+  select,input[type=range],input[type=number]{width:100%}
+  select,input[type=number]{background:var(--panel2);color:var(--txt);border:1px solid var(--line);
+    border-radius:8px;padding:8px 9px;font-size:13px}
+  input[type=range]{accent-color:var(--accent);height:20px}
+  .check{display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;margin:7px 0}
+  .check input{accent-color:var(--accent);width:16px;height:16px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .btn{border:1px solid var(--line);border-radius:9px;padding:9px 12px;font-weight:700;font-size:12px;
+    cursor:pointer;background:var(--panel2);color:var(--txt);transition:.14s;display:inline-flex;
+    align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+  .btn:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),#ff6b4a);color:#1a1209;border-color:transparent}
+  .btn.ghost{background:transparent}
+  .btn.tiny{padding:5px 8px;font-size:11px}
+  .btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+  .btn.full{width:100%}
+  .btn.on{border-color:var(--accent);color:var(--accent);background:rgba(255,138,61,.08)}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  .presetgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .progress{margin-top:12px;display:none}.progress.on{display:block}
+  .bar{height:8px;background:#0a0e16;border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));transition:width .12s}
+  .ptext{font-size:11px;color:var(--dim);margin-top:5px;display:flex;justify-content:space-between;gap:8px}
+  .log{font-size:11px;color:var(--dim);margin-top:9px;max-height:105px;overflow:auto;white-space:pre-wrap;line-height:1.5}
+  .viewerbar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:11px}
+  .viewerbar .spacer{flex:1}
+  .stage-wrap{position:relative;width:100%;overflow:auto;background:#05070b;border:1px solid var(--line);
+    border-radius:11px;max-height:66vh}
+  .stage{position:relative;overflow:hidden;background:#05070b;margin:auto}
+  .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .stage .cleanLayer{clip-path:inset(0 var(--splitR,0%) 0 0)}
+  .stage.horiz .cleanLayer{clip-path:inset(0 0 var(--splitR,0%) 0)}
+  .divider{position:absolute;top:0;bottom:0;left:var(--split,50%);width:2px;background:#fff;opacity:.85;
+    pointer-events:none;box-shadow:0 0 12px rgba(0,0,0,.6)}
+  .stage.horiz .divider{top:var(--split,50%);left:0;width:100%;height:2px}
+  .divider:after{content:"↔";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+    width:30px;height:30px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;
+    font-weight:900;font-size:15px}
+  .stage.horiz .divider:after{content:"↕"}
+  .tag{position:absolute;top:8px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:5px;
+    background:rgba(0,0,0,.6);letter-spacing:.5px;color:#fff;pointer-events:none}
+  .tag.l{left:8px}.tag.r{right:8px}
+  .empty{position:absolute;inset:0;display:grid;place-items:center;color:#4d5c75;font-size:12px;text-align:center}
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin-top:12px}
+  @media(max-width:680px){.stats{grid-template-columns:1fr 1fr}}
+  .stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .stat .k{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:.7px}
+  .stat .v{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:3px}
+  .stat .v small{font-size:11px;color:var(--dim);font-weight:500}
+  .timeline{width:100%;height:82px;display:block;background:#0a0e16;border:1px solid var(--line);
+    border-radius:9px;cursor:crosshair;touch-action:none}
+  .scrubs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .scrub{background:#05070b;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .scrub canvas{width:100%;aspect-ratio:16/9;display:block}
+  .scrub .lab{font-size:10px;color:var(--dim);padding:4px 8px;border-top:1px solid var(--line)}
+  .hint{font-size:11px;color:var(--dim);margin-top:7px}
+  .results{display:flex;flex-direction:column;gap:8px}
+  .result{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:9px 11px;flex-wrap:wrap}
+  .result .nm{flex:1;min-width:160px;font-size:12px;font-weight:700}
+  .result .meta{font-size:11px;color:var(--dim)}
+  .result a.btn{text-decoration:none}
+  .emptyresults{font-size:12px;color:var(--dim)}
+  details{margin-top:9px}summary{cursor:pointer;color:var(--dim);font-size:12px}
+  details p{color:var(--dim);font-size:12px;margin:9px 0 0}
+  code{background:#0a0e16;border:1px solid var(--line);border-radius:5px;padding:1px 5px;font-size:11px}
+  .modal{position:fixed;inset:0;background:rgba(4,7,12,.75);display:none;place-items:center;z-index:50;padding:20px}
+  .modal.on{display:grid}
+  .modal .box{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;
+    max-width:680px;width:100%;max-height:85vh;overflow:auto;box-shadow:var(--shadow)}
+  .modal h2{margin:0 0 12px;font-size:18px}
+  .modal h3{margin:16px 0 6px;font-size:13px;color:var(--accent)}
+  .modal p,.modal li{color:var(--dim);font-size:13px}
+  kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;
+    padding:1px 6px;font-size:11px;color:var(--txt)}
+  footer{margin-top:26px;text-align:center;color:#52617a;font-size:11px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="logo">ND</div>
+      <div>
+        <h1>DVR <span>Nogdor</span> <small style="font-size:12px;color:var(--dim)">v2</small></h1>
+        <div class="sub">FPV-DVR bereinigen · lokal im Browser · kein Upload</div>
+      </div>
+    </div>
+    <div class="head-actions">
+      <span class="badge"><b>●</b> 100 % lokal</span>
+      <span class="badge">WebCodecs · VP9/Opus</span>
+      <button class="btn tiny" id="theme">☀/🌙 Design</button>
+      <button class="btn tiny" id="helpBtn">? Hilfe</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <!-- ============ Sidebar ============ -->
+    <aside class="sidebar">
+      <div class="card">
+        <h2>1 · Dateien <span class="mini" id="fileCount"></span></h2>
+        <div class="drop" id="drop">
+          <div class="ic">🎬</div>
+          <b>Dateien hierher ziehen</b>
+          <small>MP4, MOV, WebM, MKV, TS, AVI/MJPEG · auch PNG/JPG</small>
+        </div>
+        <input type="file" id="file" multiple accept="video/*,image/*,.mkv,.ts,.avi,.mov">
+        <div class="filelist" id="filelist"></div>
+        <div class="actions" style="margin-top:9px">
+          <button class="btn tiny" id="demo">🎲 Testclip</button>
+          <button class="btn tiny" id="clearFiles">🗑 Leeren</button>
+        </div>
+        <div class="hint" id="fileinfo">Noch nichts geladen.</div>
+      </div>
+
+      <div class="card">
+        <h2>2 · Presets</h2>
+        <div class="presetgrid" id="presets"></div>
+        <div class="actions" style="margin-top:8px">
+          <button class="btn tiny" id="savePreset">💾 Aktuelles speichern</button>
+          <button class="btn tiny" id="resetSettings">↺ Zurücksetzen</button>
+        </div>
+        <label class="check"><input type="checkbox" id="autoMode" checked> AUTO-Modus: beste Einstellungen automatisch wählen</label>
+        <button class="btn primary full" id="autoRun">🚀 Auto-Veredeln (Analyse + Export)</button>
+        <div class="hint">Presets werden nur lokal in diesem Browser gespeichert.</div>
+      </div>
+
+      <div class="card">
+        <h2>3 · Reparatur-Engine</h2>
+        <div class="field">
+          <label>Modus</label>
+          <select id="modus">
+            <option value="smart">Intelligent – Streaks + Dropouts + Schnee</option>
+            <option value="color">Nur Farbe – Rainbow-Streaks, Rest bleibt</option>
+            <option value="snow">Schnee & Dropouts – Helligkeit</option>
+            <option value="film">Film – Staub & Flecken (räumlich)</option>
+            <option value="rainbow">Regenbogen – Farbe aus Nachbarframes ★</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Stärke <b id="staerkeV">80 %</b></label>
+          <input type="range" id="staerke" min="10" max="100" value="80">
+        </div>
+        <div class="field">
+          <label>Empfindlichkeit <b id="sensV">55 %</b></label>
+          <input type="range" id="sens" min="0" max="100" value="55">
+        </div>
+        <div class="field">
+          <label>Blockgröße <b id="blockV">8 px</b></label>
+          <input type="range" id="block" min="0" max="2" step="1" value="1">
+        </div>
+        <div class="field">
+          <label>Bewegungsschutz <b id="guardV">65 %</b></label>
+          <input type="range" id="guard" min="0" max="100" value="65">
+          <div class="hint">Hoch = Reparatur nur bei ruhigen Nachbarbildern (weniger Geisterbilder).</div>
+        </div>
+        <label class="check"><input type="checkbox" id="blockMatch" checked> Block-Matching (bewegungsangepasste Rekonstruktion)</label>
+        <label class="check"><input type="checkbox" id="dust"> Zusätzlich Staub/Flecken entfernen</label>
+        <div class="field">
+          <label>Temporal-Radius <b id="tradV">4 Frames</b></label>
+          <input type="range" id="trad" min="1" max="8" step="1" value="4">
+          <div class="hint">Nur für Modus „Regenbogen": mehr Frames = ruhigere Farben, aber mehr Speicher.</div>
+        </div>
+        <label class="check"><input type="checkbox" id="lumaFix"> Helligkeit ebenfalls aus Nachbarn mitteln (gegen weiße Streifen)</label>
+        <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
+        <label class="check"><input type="checkbox" id="autoOsd" checked> OSD automatisch erkennen</label>
+        <label class="check"><input type="checkbox" id="osd" checked> OSD-Ränder manuell schützen</label>
+        <div class="row2">
+          <div class="field"><label>OSD oben <b id="osdTopV">18 %</b></label>
+            <input type="range" id="osdTop" min="0" max="45" value="18"></div>
+          <div class="field"><label>OSD unten <b id="osdBotV">18 %</b></label>
+            <input type="range" id="osdBot" min="0" max="45" value="18"></div>
+        </div>
+        <div class="field">
+          <label>Zuschneiden <b id="cropV">Kein</b></label>
+          <select id="crop">
+            <option value="none">Kein – Original</option>
+            <option value="16:9">16:9 zentrieren</option>
+            <option value="4:3">4:3 zentrieren</option>
+            <option value="1:1">1:1 Quadrat</option>
+            <option value="2.39:1">2.39:1 Cinema</option>
+          </select>
+        </div>
+        <label class="check"><input type="checkbox" id="flip"> Bild horizontal spiegeln</label>
+      </div>
+
+      <div class="card">
+        <h2>3b · Upscaler & Bildlook</h2>
+        <div class="field">
+          <label>Auflösung hochskalieren <b id="upV">2×</b></label>
+          <input type="range" id="upscale" min="0" max="4" step="1" value="2">
+          <div class="hint" id="upInfo">1× = Original · 1,5× · 2× · 3× HiRes · 4× HiRes Ultra</div>
+        </div>
+        <div class="field">
+          <label>Skalierfilter</label>
+          <select id="filter">
+            <option value="high">Lanczos-ähnlich (bestes Detail)</option>
+            <option value="medium">Bikubisch (weicher, schneller)</option>
+            <option value="low">Bilinear (sehr weich)</option>
+            <option value="superres">★ KI-Multi-Frame-Superresolution (lokal)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>KI-Schärfe <b id="srSharpV">35 %</b></label>
+          <input type="range" id="srSharp" min="0" max="100" value="35">
+          <div class="hint">Nur beim Filter „Superresolution": hebt rekonstruierte Details hervor.</div>
+        </div>
+        <div class="actions">
+          <button class="btn tiny" id="savePng">🖼 Aktuelles Frame als PNG</button>
+        </div>
+        <label class="check"><input type="checkbox" id="temporalDetail" checked> Feindetails aus Nachbarframes</label>
+        <div class="field">
+          <label>Rauschreduktion <b id="denoiseV">25 %</b></label>
+          <input type="range" id="denoise" min="0" max="100" value="25">
+        </div>
+        <div class="field">
+          <label>Unsharp Mask <b id="unsharpV">45 %</b></label>
+          <input type="range" id="unsharp" min="0" max="100" value="45">
+        </div>
+        <label class="check"><input type="checkbox" id="autoContrast" checked> Autokontrast (Levels)</label>
+        <label class="check"><input type="checkbox" id="wb"> Auto-Weißabgleich (gegen Grün-/Cyan-Stich)</label>
+        <div class="field">
+          <label>Sättigung <b id="satV">110 %</b></label>
+          <input type="range" id="sat" min="50" max="160" value="110">
+        </div>
+        <div class="hint">Der Upscaler läuft erst nach der Reparatur – dabei bleiben die Glitch-Korrektur schnell und die Ausgabe detailreich.</div>
+      </div>
+
+      <div class="card">
+        <h2>4 · Schnitt & Timing</h2>
+        <div class="row2">
+          <div class="field"><label>Start (s) <b id="inV">0.0</b></label>
+            <input type="number" id="inPoint" min="0" step="0.1" value="0"></div>
+          <div class="field"><label>Ende (s) <b id="outV">–</b></label>
+            <input type="number" id="outPoint" min="0" step="0.1" value="0"></div>
+        </div>
+        <div class="actions">
+          <button class="btn tiny" id="setIn">[ Start hier setzen ]</button>
+          <button class="btn tiny" id="setOut">[ Ende hier setzen ]</button>
+          <button class="btn tiny" id="resetTrim">Ganzes Video</button>
+        </div>
+        <div class="field" style="margin-top:11px">
+          <label>Quell-FPS <b id="fpsV">wird erkannt</b></label>
+          <select id="fpsSel">
+            <option value="auto">Automatisch erkennen</option>
+            <option value="24">24 fps</option><option value="25">25 fps</option>
+            <option value="30">30 fps</option><option value="50">50 fps</option>
+            <option value="60">60 fps</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Frame-Schritt <b id="stepV">1</b></label>
+          <input type="range" id="step" min="1" max="4" step="1" value="1">
+          <div class="hint">2 oder 4 = schneller, aber weniger flüssig.</div>
+        </div>
+        <label class="check"><input type="checkbox" id="fastSeek" checked> Frame-genaues Abtasten (viel schneller als Echtzeit)</label>
+      </div>
+
+      <div class="card">
+        <h2>5 · Export</h2>
+        <div class="field">
+          <label>Codec</label>
+          <select id="codec">
+            <option value="vp9">VP9 – beste Qualität</option>
+            <option value="vp8">VP8 – schnellster</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Qualität <b id="qualityV">Hoch</b></label>
+          <input type="range" id="quality" min="0" max="3" step="1" value="2">
+          <div class="hint" id="bitrateHint"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="ton" checked> Ton übernehmen (Opus)</label>
+        <div class="field">
+          <label>Audio-Bitrate <b id="abV">128 kbit/s</b></label>
+          <input type="range" id="abitrate" min="0" max="3" step="1" value="2">
+        </div>
+        <div class="field">
+          <label>Ton-Lautstärke <b id="gainV">0 dB</b></label>
+          <input type="range" id="gain" min="-12" max="12" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>6 · Start</h2>
+        <div class="actions">
+          <button class="btn full" id="analyse" disabled>▶ Analysieren & Vorschau</button>
+          <button class="btn primary full" id="export" disabled>⬇ Bereinigt exportieren</button>
+          <button class="btn full" id="batch" disabled>📚 Alle Dateien nacheinander</button>
+          <button class="btn ghost full" id="abort" disabled>⏹ Abbrechen</button>
+        </div>
+        <div class="progress" id="progress"><div class="bar"><i id="progressBar"></i></div>
+          <div class="ptext"><span id="progressText">Bereit</span><span id="progressPct">0 %</span></div></div>
+        <div class="log" id="log"></div>
+      </div>
+    </aside>
+
+    <!-- ============ Main ============ -->
+    <main>
+      <div class="card">
+        <h2>Vergleich <span class="mini" id="viewInfo">Original ↔ Bereinigt</span></h2>
+        <div class="viewerbar">
+          <button class="btn tiny on" id="splitV">↔ Vertikal</button>
+          <button class="btn tiny" id="splitH">↕ Horizontal</button>
+          <button class="btn tiny" id="zoomOut">−</button>
+          <button class="btn tiny" id="zoomIn">＋</button>
+          <button class="btn tiny" id="zoomReset">100 %</button>
+          <button class="btn tiny" id="flicker">⚡ Blinkvergleich</button>
+          <button class="btn tiny" id="fullscreen">⛶ Vollbild</button>
+          <span class="spacer"></span>
+          <button class="btn tiny" id="prevFrame">◀ Frame</button>
+          <button class="btn tiny" id="nextFrame">Frame ▶</button>
+        </div>
+        <div class="stage-wrap" id="stageWrap">
+          <div class="stage" id="stage">
+            <canvas id="rawCanvas"></canvas>
+            <canvas id="cleanCanvas" class="cleanLayer"></canvas>
+            <div class="divider"></div>
+            <span class="tag l">ORIGINAL</span><span class="tag r">BEREINIGT</span>
+            <div class="empty" id="empty">Datei laden · analysieren · dann hier vergleichen</div>
+          </div>
+        </div>
+        <div class="hint">Trennlinie ziehen · <kbd>←</kbd>/<kbd>→</kbd> Frame weiter · <kbd>S</kbd> Richtung wechseln · <kbd>F</kbd> Vollbild</div>
+        <div class="stats">
+          <div class="stat"><div class="k">Signalgesundheit</div><div class="v" id="health">–</div></div>
+          <div class="stat"><div class="k">Glitch-Frames</div><div class="v" id="glitchPct">–</div></div>
+          <div class="stat"><div class="k">Schlimmste Stelle</div><div class="v" id="worst">–</div></div>
+          <div class="stat"><div class="k">Frames analysiert</div><div class="v" id="frameCount">–</div></div>
+          <div class="stat"><div class="k">Block-Bewertung</div><div class="v" id="blockStat">–</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Zeitleiste <span class="mini" id="timeInfo">–</span></h2>
+        <canvas class="timeline" id="timeline"></canvas>
+        <div class="hint">Klicken = Frame ansehen · Randbereiche ziehen = Start/Ende setzen</div>
+        <div class="scrubs">
+          <div class="scrub"><canvas id="scrubRaw"></canvas><div class="lab" id="scrubLabR">Original</div></div>
+          <div class="scrub"><canvas id="scrubClean"></canvas><div class="lab" id="scrubLabC">Bereinigt</div></div>
+        </div>
+        <div class="actions" style="margin-top:10px">
+          <button class="btn tiny" id="csv">↧ Statistik als CSV</button>
+          <button class="btn tiny" id="jumpWorst">↗ Zur schlimmsten Stelle</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ergebnisse <span class="mini" id="resultCount"></span></h2>
+        <div class="results" id="results"><div class="emptyresults">Noch keine Exports vorhanden.</div></div>
+        <details>
+          <summary>Wie funktioniert DVR Nogdor?</summary>
+          <p>Jeder Bildblock wird mit dem vorherigen und nächsten Frame verglichen. Nur wenn die Nachbarn
+          einander ähnlich sind, der aktuelle Block aber abweicht, liegt ein FPV-Glitch vor (Rainbow-Streak,
+          Color Tear, Snow, Dropout). Die Reparatur holt die Farbe aus den Nachbarn, optional mit
+          Block-Matching gegen Bewegung. Echte Bewegung bleibt erhalten. OSD wird automatisch oder über
+          Ränder ausgenommen. Alles läuft lokal – dein Video verlässt den Rechner nicht.</p>
+        </details>
+      </div>
+    </main>
+  </div>
+  <footer>DVR Nogdor v2 · selbstgebaut · keine Cloud, keine Werbung, keine Telemetrie</footer>
+</div>
+
+<video id="video" style="display:none" playsinline muted></video>
+
+<div class="modal" id="helpModal">
+  <div class="box">
+    <h2>DVR Nogdor – Hilfe</h2>
+    <h3>Schnellstart</h3>
+    <p>1. Datei(en) in die Drop-Flotte ziehen oder <code>🎲 Testclip</code> klicken.<br>
+       2. <code>▶ Analysieren & Vorschau</code> – Glitch-Score und Zeitleiste erscheinen.<br>
+       3. Im Vergleich die Trennlinie ziehen, ggf. Start/Ende setzen.<br>
+       4. <code>⬇ Bereinigt exportieren</code> oder alle Dateien als Stapel.</p>
+    <h3>Engines</h3>
+    <p><b>Intelligent:</b> kombiniert Farb-, Helligkeits- und Rauschprüfung – bester Allrounder.<br>
+       <b>Nur Farbe:</b> korrigiert nur die Chroma, Helligkeit und OSD bleiben exakt.<br>
+       <b>Schnee & Dropouts:</b> reagiert auf Helligkeitssprünge und Rausch-Explosionen.<br>
+       <b>Film:</b> räumlicher Median gegen Staub und Flecken, auch für Standbilder.</p>
+    <h3>Tipps</h3>
+    <p>Bei starkem Rauschen Empfindlichkeit erhöhen, bei Geisterbildern den Bewegungsschutz erhöhen oder
+       Block-Matching abschalten. HDZero-Clips mit 16 px Blockgröße probieren. Der Frame-genaue Modus
+       ist meist 10–30× schneller als Echtzeit und benötigt keine Ton-Spur zum Abspielen.</p>
+    <h3>Tastatur</h3>
+    <p><kbd>←</kbd>/<kbd>→</kbd> Frame · <kbd>A</kbd> Start · <kbd>B</kbd> Ende ·
+       <kbd>S</kbd> Split-Richtung · <kbd>F</kbd> Vollbild · <kbd>E</kbd> Export ·
+       <kbd>H</kbd> Hilfe · <kbd>Esc</kbd> Schließen</p>
+    <div class="actions"><button class="btn primary" id="helpClose">Verstanden</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+window.addEventListener("error", e => { try{ log("JS-Fehler: "+e.message+" (Zeile "+e.lineno+")"); }catch(_){} });
+
+const $ = s => document.querySelector(s);
+const el = {};
+["file","drop","filelist","fileCount","fileinfo","demo","clearFiles","presets","savePreset","resetSettings",
+ "modus","staerke","sens","block","guard","blockMatch","dust","autoOsd","osd","osdTop","osdBot","crop","flip",
+  "upscale","filter","temporalDetail","denoise","unsharp","autoContrast","sat","trad","lumaFix","srSharp","savePng","gain","autoMode","autoRun","wb",
+ "inPoint","outPoint","setIn","setOut","resetTrim","fpsSel","step","fastSeek","codec","quality","ton","abitrate",
+ "analyse","export","batch","abort","progress","progressBar","progressText","progressPct","log",
+ "theme","helpBtn","helpModal","helpClose","splitV","splitH","zoomIn","zoomOut","zoomReset","flicker","fullscreen",
+ "prevFrame","nextFrame","stageWrap","stage","rawCanvas","cleanCanvas","empty","viewInfo",
+ "health","glitchPct","worst","frameCount","blockStat","timeline","timeInfo","scrubRaw","scrubClean",
+ "scrubLabR","scrubLabC","csv","jumpWorst","results","resultCount","bitrateHint","video"
+].forEach(k => el[k] = $("#"+k));
+
+const BLOCKS = [4,8,16];
+const ABR = [64,96,128,192];
+const QUAL = [0.10,0.18,0.28,0.50];
+const QUALNAME = ["Niedrig","Mittel","Hoch","Sehr hoch"];
+const UPSCALE = [1,1.5,2,3,4];
+const PRESET_DEFAULTS = {
+  "Analog Standard": {modus:"smart",staerke:80,sens:55,block:1,guard:65,blockMatch:true,dust:false,autoOsd:true},
+  "Analog Aggressiv": {modus:"smart",staerke:92,sens:76,block:1,guard:38,blockMatch:true,dust:false,autoOsd:true},
+  "HDZero": {modus:"smart",staerke:74,sens:70,block:2,guard:72,blockMatch:true,dust:false,autoOsd:true},
+  "Film / Staub": {modus:"film",staerke:70,sens:50,block:1,guard:50,blockMatch:false,dust:true,autoOsd:false},
+  "Nur Farbe": {modus:"color",staerke:70,sens:40,block:1,guard:75,blockMatch:false,dust:false,autoOsd:true},
+  "Sanft": {modus:"smart",staerke:50,sens:30,block:1,guard:85,blockMatch:false,dust:false,autoOsd:true},
+  "Upscale HD": {modus:"smart",staerke:75,sens:50,block:1,guard:70,blockMatch:true,dust:false,
+    autoOsd:true,upscale:2,filter:"high",temporalDetail:true,denoise:30,unsharp:45,autoContrast:true,sat:110},
+  "Regenbogen AVI": {modus:"rainbow",trad:4,sat:115,lumaFix:false,autoOsd:true,upscale:2,
+    filter:"high",temporalDetail:false,denoise:0,unsharp:35,autoContrast:true,wb:true},
+  "KI Superres 2×": {modus:"smart",upscale:2,filter:"superres",srSharp:35,trad:4,
+    temporalDetail:false,denoise:20,unsharp:0,autoContrast:true,sat:110,wb:true},
+  "HiRes 3× (AVI)": {modus:"rainbow",trad:5,upscale:3,filter:"high",unsharp:30,
+    temporalDetail:false,denoise:0,autoContrast:true,sat:115,lumaFix:false,autoOsd:true,wb:true},
+  "HiRes 4× Ultra (AVI)": {modus:"rainbow",trad:5,upscale:4,filter:"high",unsharp:30,
+    temporalDetail:false,denoise:0,autoContrast:true,sat:115,lumaFix:false,autoOsd:true,wb:true},
+  "DJI-Look (KI, AVI)": {modus:"rainbow",trad:5,upscale:2,filter:"superres",srSharp:22,
+    temporalDetail:false,denoise:0,unsharp:0,autoContrast:true,sat:118,lumaFix:false,autoOsd:true,wb:true}
+};
+
+const state = {
+  files:[], index:-1, url:null, ready:false, busy:false, abort:false, type:"video",
+  sourceType:"video", avi:null,
+  PW:640, PH:360, fps:30, duration:0, zoom:1, horiz:false,
+  buffer:[], scores:[], thumbs:[], flaggedBlocks:0, totalBlocks:0,
+  playhead:0, inT:0, outT:0, lastT:null, osdMask:null,
+  results:[], dlURLs:[], csv:null, worstIdx:0
+};
+
+/* ---------------- helpers ---------------- */
+function log(msg){ el.log.textContent += (el.log.textContent?"\n":"")+msg; el.log.scrollTop = el.log.scrollHeight; }
+function fmt(s){ if(!isFinite(s)||s<0)s=0; const m=Math.floor(s/60), x=s-m*60;
+  return m+":"+(x<10?"0":"")+x.toFixed(1); }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function tick(){ return new Promise(r=>setTimeout(r,0)); }
+function outDims(p){
+ const s=p&&p.up||1;
+ let w=state.PW*s,h=state.PH*s;
+ // Sicherheitsgrenzen: keine Riesen-Canvases, die Chrome zum Absturz bringen
+ const k=Math.min(1,3840/w,2160/h,Math.sqrt(8.3e6/(w*h)));
+ w=Math.max(2,Math.round(w*k/2)*2); h=Math.max(2,Math.round(h*k/2)*2);
+ return [w,h];
+}
+function vp9Level(w,h){
+ const px=w*h;
+ if(px<=230400)return "10";   // bis 640×360
+ if(px<=409600)return "11";   // bis 854×480
+ if(px<=921600)return "30";   // bis 1280×720
+ if(px<=2073600)return "40";  // bis 1920×1080
+ if(px<=8847360)return "50";  // bis 4K
+ return "60";
+}
+function setBusy(b){
+  state.busy=b;
+  [el.analyse,el.export,el.batch,el.demo,el.clearFiles].forEach(x=>x.disabled=b||!state.ready);
+  el.abort.disabled=!b;
+  if(b) el.progress.classList.add("on");
+}
+function progress(p,txt){ el.progressBar.style.width=clamp(p*100,0,100).toFixed(1)+"%";
+  el.progressPct.textContent=Math.round(clamp(p,0,1)*100)+" %";
+  if(state.passT0&&p>0.004&&p<0.995){
+   const used=(performance.now()-state.passT0)/1000, rem=used/p*(1-p);
+   txt=(txt?txt+" · ":"")+"Rest ~"+(rem>90?Math.round(rem/60)+" min":Math.round(rem)+" s");
+  }
+  if(txt) el.progressText.textContent=txt; }
+function P(){
+  return { mode:el.modus.value, strength:+el.staerke.value/100, sens:+el.sens.value/100,
+    block:BLOCKS[+el.block.value], guard:+el.guard.value/100, blockMatch:el.blockMatch.checked,
+    dust:el.dust.checked, autoOsd:el.autoOsd.checked, osd:el.osd.checked,
+    osdTop:+el.osdTop.value, osdBot:+el.osdBot.value, flip:el.flip.checked,
+    crop:el.crop.value, fps:+el.fpsSel.value||state.fps, step:+el.step.value,
+    fast:el.fastSeek.checked, codec:el.codec.value, quality:QUAL[+el.quality.value],
+    ton:el.ton.checked, ab:ABR[+el.abitrate.value],
+    up:UPSCALE[+el.upscale.value], filter:el.filter.value,
+    temporalDetail:el.temporalDetail.checked, denoise:+el.denoise.value/100,
+    unsharp:+el.unsharp.value/100, autoContrast:el.autoContrast.checked,
+    sat:+el.sat.value/100, radius:+el.trad.value, lumaFix:el.lumaFix.checked,
+    upscale:+el.upscale.value, wb:el.wb.checked,
+    srSharp:+el.srSharp.value/100, gain:Math.pow(10,+el.gain.value/20) };
+}
+function syncLabels(){
+  $("#staerkeV").textContent=el.staerke.value+" %"; $("#sensV").textContent=el.sens.value+" %";
+  $("#blockV").textContent=BLOCKS[+el.block.value]+" px"; $("#guardV").textContent=el.guard.value+" %";
+  $("#osdTopV").textContent=el.osdTop.value+" %"; $("#osdBotV").textContent=el.osdBot.value+" %";
+  $("#stepV").textContent=el.step.value;
+  $("#upV").textContent=UPSCALE[+el.upscale.value]+"×"+(+el.upscale.value>=3?" HiRes":"");
+  $("#denoiseV").textContent=el.denoise.value+" %";
+  $("#unsharpV").textContent=el.unsharp.value+" %";
+  $("#satV").textContent=el.sat.value+" %";
+  $("#tradV").textContent=el.trad.value+" Frames";
+  $("#srSharpV").textContent=el.srSharp.value+" %";
+  $("#gainV").textContent=(+el.gain.value>0?"+":"")+el.gain.value+" dB";
+  $("#inV").textContent=state.inT.toFixed(1); $("#outV").textContent=state.outT>0?state.outT.toFixed(1):"–";
+  $("#qualityV").textContent=QUALNAME[+el.quality.value]; $("#abV").textContent=ABR[+el.abitrate.value]+" kbit/s";
+  $("#fpsV").textContent=el.fpsSel.value==="auto"?"wird erkannt":el.fpsSel.value+" fps";
+  const cropName={none:"Kein","16:9":"16:9","4:3":"4:3","1:1":"1:1","2.39:1":"2.39:1"};
+  $("#cropV").textContent=cropName[el.crop.value]||"Kein";
+  const q=P(),[ow,oh]=outDims(q);
+  const br=Math.min(30000000,Math.max(500000,Math.round(ow*oh*state.fps*q.quality)));
+  el.bitrateHint.textContent="≈ "+(br/1e6).toFixed(2)+" Mbit/s bei "+ow+"×"+oh+" / "+state.fps+" fps";
+  $("#upInfo").textContent=state.PW+"×"+state.PH+" → "+ow+"×"+oh+" Ausgabe";
+}
+["staerke","sens","block","guard","osdTop","osdBot","quality","abitrate","crop","step","inPoint","outPoint","fpsSel","upscale","denoise","unsharp","sat","filter","trad","srSharp","gain"]
+  .forEach(k=>el[k].addEventListener("input",()=>{ if(k==="upscale"||k==="filter"){setupCanvases();redrawSoon(240);} else syncLabels();
+    if(k==="inPoint")state.inT=+el.inPoint.value;
+    if(k==="outPoint")state.outT=+el.outPoint.value; drawTimeline(); }));
+syncLabels();
+
+/* theme */
+const savedTheme=localStorage.getItem("nogdor.theme");
+if(savedTheme) document.documentElement.dataset.theme=savedTheme;
+el.theme.onclick=()=>{ const t=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  document.documentElement.dataset.theme=t; localStorage.setItem("nogdor.theme",t); drawTimeline(); };
+
+/* presets */
+function renderPresets(){
+  const custom=JSON.parse(localStorage.getItem("nogdor.presets")||"{}");
+  const all={...PRESET_DEFAULTS,...custom};
+  el.presets.innerHTML="";
+  Object.keys(all).forEach(name=>{
+    const b=document.createElement("button"); b.className="btn tiny"; b.textContent=name;
+    b.onclick=()=>{ applyPreset(all[name]); log("Preset geladen: "+name); };
+    el.presets.appendChild(b);
+  });
+}
+function applyPreset(p){
+  Object.keys(p).forEach(k=>{ if(el[k]){ if(typeof p[k]==="boolean") el[k].checked=p[k]; else el[k].value=p[k]; } });
+  setupCanvases(); redrawSoon(120);
+}
+el.savePreset.onclick=()=>{
+  const name=prompt("Name des Presets:","Mein Profil"); if(!name)return;
+  const custom=JSON.parse(localStorage.getItem("nogdor.presets")||"{}");
+  custom[name]=P(); localStorage.setItem("nogdor.presets",JSON.stringify(custom)); renderPresets(); log("Preset gespeichert: "+name);
+};
+el.resetSettings.onclick=()=>{ applyPreset(PRESET_DEFAULTS["Analog Standard"]); log("Einstellungen zurückgesetzt."); };
+renderPresets();
+
+/* help */
+el.helpBtn.onclick=()=>el.helpModal.classList.add("on");
+el.helpClose.onclick=()=>el.helpModal.classList.remove("on");
+el.helpModal.onclick=e=>{ if(e.target===el.helpModal) el.helpModal.classList.remove("on"); };
+
+/* ---------------- files ---------------- */
+function renderFiles(){
+  el.filelist.innerHTML="";
+  state.files.forEach((f,i)=>{
+    const d=document.createElement("div");
+    d.className="filerow"+(i===state.index?" active":"");
+    d.innerHTML='<span>'+(f.type==="image"?"🖼":"🎬")+'</span><span class="nm">'+esc(f.file.name)+
+      '</span><span class="sz">'+(f.file.size/1048576).toFixed(1)+'M</span><span class="x">✕</span>';
+    d.onclick=e=>{ if(e.target.classList.contains("x")){ state.files.splice(i,1);
+        if(state.index>=state.files.length) state.index=state.files.length-1; renderFiles();
+        if(state.files.length) select(state.index); else resetAll(); return; }
+      select(i); };
+    el.filelist.appendChild(d);
+  });
+  el.fileCount.textContent=state.files.length?state.files.length+" Datei"+(state.files.length>1?"en":""):"";
+  [el.analyse,el.export,el.batch].forEach(b=>b.disabled=state.busy||!state.ready);
+}
+function addFiles(list){
+  [...list].forEach(f=>state.files.push({file:f,type:f.type.startsWith("image/")?"image":"video"}));
+  renderFiles();
+  if(state.index<0 && state.files.length) select(0);
+}
+el.file.onchange=e=>{ addFiles(e.target.files); e.target.value=""; };
+el.drop.onclick=()=>el.file.click();
+["dragenter","dragover"].forEach(t=>el.drop.addEventListener(t,e=>{e.preventDefault();el.drop.classList.add("over");}));
+["dragleave","drop"].forEach(t=>el.drop.addEventListener(t,e=>{e.preventDefault();el.drop.classList.remove("over");}));
+el.drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+el.clearFiles.onclick=()=>{ if(state.busy)return; if(state.url)URL.revokeObjectURL(state.url);
+  state.files=[]; state.index=-1; resetAll(); renderFiles(); };
+
+function resetAll(){
+  state.ready=false; state.scores=[]; state.thumbs=[]; state.buffer=[]; state.playhead=0;
+  state.inT=0; state.outT=0; state.osdMask=null; state.csv=null;
+  state.avi=null; state.sourceType="video";
+  el.inPoint.value=0; el.outPoint.value=0; el.empty.style.display="grid";
+  el.empty.textContent="Datei laden · analysieren · dann hier vergleichen";
+  el.fileinfo.textContent="Kein Clip aktiv.";
+  el.health.textContent=el.glitchPct.textContent=el.frameCount.textContent=el.blockStat.textContent="–";
+  el.worst.textContent="–"; el.timeInfo.textContent="–";
+  el.scrubRaw.getContext("2d").clearRect(0,0,160,90); el.scrubClean.getContext("2d").clearRect(0,0,160,90);
+  drawTimeline(); syncLabels();
+}
+function cropRect(W,H,crop){
+  const ratios={none:0,"16:9":16/9,"4:3":4/3,"1:1":1,"2.39:1":2.39};
+  const r=ratios[crop]||0; if(!r) return {x:0,y:0,w:W,h:H};
+  let w=W,h=W/r; if(h>H){h=H;w=H*r;}
+  return {x:Math.round((W-w)/2),y:Math.round((H-h)/2),w:Math.round(w),h:Math.round(h)};
+}
+/* ---- eigener AVI/MJPEG-Decker (Browser kann AVI meist nicht abspielen) ---- */
+function fc(d,o){ return String.fromCharCode(d.getUint8(o),d.getUint8(o+1),d.getUint8(o+2),d.getUint8(o+3)); }
+function u32(d,o){ return d.getUint32(o,true); }
+function u16(d,o){ return d.getUint16(o,true); }
+function walkChunks(d,start,end,cb){
+ let p=start;
+ while(p+8<=end){
+  const id=fc(d,p),sz=u32(d,p+4),data=p+8;
+  if(sz>end-data+2)break;
+  cb(id,data,sz);
+  p=data+sz+(sz&1);
+ }
+}
+async function parseAvi(file){
+ const buf=await file.arrayBuffer(),d=new DataView(buf);
+ if(fc(d,0)!=="RIFF"||fc(d,8)!=="AVI ")throw new Error("keine AVI-Datei");
+ const end=buf.byteLength; // RIFF-Größe ist bei DVRs oft falsch – lieber bis Dateiende scannen
+ let avih=null,vstr=null,astr=null;
+ const vids=[],auds=[];
+ walkChunks(d,12,end,(id,p,n)=>{
+  if(id==="LIST"&&fc(d,p)==="hdrl"){
+   walkChunks(d,p+4,p+n,(id2,p2,n2)=>{
+    if(id2==="avih")avih={usec:u32(d,p2),frames:u32(d,p2+16),w:u32(d,p2+32),h:u32(d,p2+36)};
+    else if(id2==="LIST"&&fc(d,p2)==="strl"){
+     let sh=null,sf=null;
+     walkChunks(d,p2+4,p2+n2,(id3,p3,n3)=>{
+      if(id3==="strh")sh={type:fc(d,p3),handler:fc(d,p3+4),scale:u32(d,p3+20)||1,
+        rate:u32(d,p3+24),length:u32(d,p3+32)};
+      else if(id3==="strf")sf={o:p3,n:n3};
+     });
+     if(sh&&sh.type==="vids"&&!vstr)vstr={...sh,fmt:sf};
+     if(sh&&sh.type==="auds"&&!astr)astr={...sh,fmt:sf};
+    }
+   });
+  }
+ });
+ // DVRs füllen zwischen Chunks oft mit 0x66 auf 4-kB-Grenzen auf – nicht strikt walken.
+ let moviStart=0;
+ walkChunks(d,12,end,(id,p,n)=>{ if(id==="LIST"&&fc(d,p)==="movi")moviStart=p+4; });
+ const u=new Uint8Array(buf);
+ let p=moviStart;
+ while(p+12<=end){
+  const c0=u[p],c1=u[p+1],c2=u[p+2],c3=u[p+3];
+  if(c0>=48&&c0<=57&&c1>=48&&c1<=57){
+   const sz=u32(d,p+4);
+   if(c2===100&&c3===99&&sz>100&&sz<4000000&&u[p+8]===255&&u[p+9]===216){
+    vids.push({o:p+8,n:sz,stream:String.fromCharCode(c0,c1)});p+=8+sz+(sz&1);continue;
+   }
+   if(c2===119&&c3===98&&sz>0&&sz<200000&&p+8+sz<=buf.byteLength){
+    auds.push({o:p+8,n:sz,stream:String.fromCharCode(c0,c1)});
+   }
+  }
+  p++;
+ }
+ // Audio-Treffer innerhalb eines JPEG-Frames sind Fehlalarme
+ const safeAuds=auds.filter(a=>a.n>0&&a.o+a.n<=buf.byteLength&&
+   !vids.some(v=>a.o>=v.o&&a.o<v.o+v.n));
+ auds.length=0; auds.push(...safeAuds);
+ if(!vids.length)throw new Error("keine MJPEG-Videoframes in der AVI");
+ const stream=vids[0].stream;
+ let frames=vids.filter(f=>f.stream===stream);
+ if(frames.length<5&&vids.length>frames.length){ frames=vids;
+   log("Hinweis: mehrere Videostreams – alle "+frames.length+" Frames übernommen."); }
+ const fps=vstr&&vstr.rate>0?vstr.rate/vstr.scale:(avih&&avih.usec?1e6/avih.usec:30);
+ let W=vstr&&vstr.fmt?Math.abs(d.getInt32(vstr.fmt.o+4,true)):0;
+ let H=vstr&&vstr.fmt?Math.abs(d.getInt32(vstr.fmt.o+8,true)):0;
+ if(!W||!H){W=avih?avih.w:640;H=avih?Math.abs(avih.h):480;}
+ const handler=vstr?vstr.handler:"";
+ if(handler!=="MJPG"&&handler!=="mjpg"&&handler!=="JPEG")throw new Error("AVI-Codec "+handler+" wird nicht unterstützt (nur MJPEG)");
+ let audio=null;
+ if(astr&&astr.fmt&&auds.length){
+  const astream=auds.find(a=>a.stream!==stream)?.stream||auds[0].stream;
+  const ac=auds.filter(a=>a.stream===astream);
+  const fmt=astr.fmt.o;
+  const tag=u16(d,fmt),ch=u16(d,fmt+2),sr=u32(d,fmt+4),bits=u16(d,fmt+14),align=u16(d,fmt+12);
+  if(tag===1&&(bits===8||bits===16)&&ch>0&&sr>0&&align>0){
+   const total=ac.reduce((s,a)=>s+a.n,0),pcm=new Uint8Array(total);
+   let off=0;
+   for(const a of ac){
+    try{ if(a.n<=pcm.length-off){pcm.set(new Uint8Array(buf,a.o,a.n),off);off+=a.n;} }catch(e){}
+   }
+   if(off===0){audio=null;}
+   const pd=new DataView(pcm.buffer),perCh=Math.floor(total/align)*ch;
+   try{
+    const ACtx=window.AudioContext||window.webkitAudioContext;
+    const ctx=new ACtx(),ab=ctx.createBuffer(ch,perCh,sr);ctx.close().catch(()=>{});
+    for(let c=0;c<ch;c++){
+     const arr=ab.getChannelData(c);
+     for(let i=0;i<perCh;i++){
+      const bo=i*align+c*(bits/8);
+      if(bo+(bits/8)>total)break;
+      arr[i]=bits===16?pd.getInt16(bo,true)/32768:(pcm[bo]-128)/128;
+     }
+    }
+    audio=ab;
+   }catch(e){log("AVI-Ton konnte nicht dekodiert werden: "+e.message);}
+  }
+ }
+ return {buffer:buf,frames,fps,W,H,audio,handler};
+}
+async function decodeAviFrame(i){
+ const fr=state.avi.frames[i];
+ if(!fr)throw new Error("Frame "+i+" fehlt");
+ let bytes=state.avi.buffer.slice(fr.o,fr.o+fr.n);
+ try{ return await createImageBitmap(new Blob([bytes],{type:"image/jpeg"})); }
+ catch(e){
+  // viele DVRs hängen Trailer-Bytes an das JPEG – bis zum EOI kürzen
+  let end=bytes.length-1;
+  while(end>1&&!(bytes[end]===0xD9&&bytes[end-1]===0xFF))end--;
+  if(end>1&&end<bytes.length-1)bytes=bytes.slice(0,end+1);
+  try{ return await createImageBitmap(new Blob([bytes],{type:"image/jpeg"})); }catch(e2){}
+  const url=URL.createObjectURL(new Blob([bytes],{type:"image/jpeg"}));
+  try{
+   const img=new Image();
+   await new Promise((res,rej)=>{ img.onload=res; img.onerror=()=>rej(new Error("JPEG ungültig")); img.src=url; });
+   const c=document.createElement("canvas");c.width=img.naturalWidth;c.height=img.naturalHeight;
+   c.getContext("2d").drawImage(img,0,0);
+   return c;
+  } finally { URL.revokeObjectURL(url); }
+ }
+}
+
+function applyAuto(){
+ if(state.sourceType==="avi"){
+  el.modus.value="rainbow";el.trad.value=state.fps>25?"5":"4";
+  el.lumaFix.checked=false;el.autoOsd.checked=true;el.osd.checked=true;
+  el.upscale.value="2";el.filter.value="high";el.unsharp.value="40";
+  el.temporalDetail.checked=false;el.denoise.value="0";
+  el.autoContrast.checked=true;el.wb.checked=true;el.sat.value="115";el.gain.value="0";
+  log("AUTO: analoges AVI erkannt → Regenbogen-Reparatur + 2× Lanczos-Upscale + Autokontrast + Weißabgleich (KI-Superres optional als Preset)");
+ }else{
+  el.modus.value="smart";el.upscale.value="2";el.filter.value="superres";
+  el.srSharp.value="30";el.temporalDetail.checked=true;el.denoise.value="20";
+  el.unsharp.value="0";el.autoContrast.checked=true;el.sat.value="110";
+  log("AUTO: Standard-Kette → Glitch-Reparatur + 2× KI-Superres");
+ }
+ setupCanvases();
+}
+function targetSize(vw,vh,cr){
+  const maxW=el.crop.value==="none"?854:Math.min(854,cr.w);
+  const target=Math.min(maxW,vw);
+  let w=Math.round(target*cr.w/vw),h=Math.round(w*cr.h/cr.w);
+  return [Math.max(2,Math.round(w/2)*2),Math.max(2,Math.round(h/2)*2)];
+}
+async function select(i){
+  if(state.busy)return;
+  state.index=i; const f=state.files[i]; if(!f)return;
+  if(state.url)URL.revokeObjectURL(state.url);
+  state.url=URL.createObjectURL(f.file); state.type=f.type; state.ready=false;
+  state.avi=null; state.sourceType="video";
+  resetAll(); renderFiles();
+  el.video.pause(); el.video.removeAttribute("src"); el.video.load();
+  el.fileinfo.textContent="Datei: "+f.file.name+" · "+(f.file.size/1048576).toFixed(1)+" MB · wird geprüft …";
+  const head=new Uint8Array(await f.file.slice(0,12).arrayBuffer());
+  const isAvi=head.length>=12&&String.fromCharCode(head[0],head[1],head[2],head[3])==="RIFF"&&
+    String.fromCharCode(head[8],head[9],head[10],head[11])==="AVI ";
+  if(isAvi){
+   try{
+    log("AVI-Scan gestartet …");
+    const tParse=performance.now();
+    state.avi=await parseAvi(f.file);
+    log("AVI-Scan fertig in "+Math.round(performance.now()-tParse)+" ms");
+    state.sourceType="avi";
+    if(!el.autoMode.checked)el.modus.value="rainbow";
+    state.duration=state.avi.frames.length/state.avi.fps;
+    state.fps=state.avi.fps; state.fpsDone=true;
+    const cr=cropRect(state.avi.W,state.avi.H,el.crop.value);
+    [state.PW,state.PH]=targetSize(state.avi.W,state.avi.H,cr);
+    state.cropSrc=cr; state.srcW=state.avi.W; state.srcH=state.avi.H;
+    setupCanvases();
+    if(el.autoMode.checked)applyAuto();
+    state.outT=state.duration; el.outPoint.value=state.duration.toFixed(1);
+    const bmp=await decodeAviFrame(0);
+    el.rawCanvas.getContext("2d").drawImage(bmp,cr.x,cr.y,cr.w,cr.h,0,0,state.PW,state.PH);
+    bmp.close();
+    el.cleanCanvas.getContext("2d").drawImage(el.rawCanvas,0,0);
+    el.empty.style.display="none"; state.ready=true; renderFiles(); syncLabels(); drawTimeline();
+    showAt(0).catch(()=>{}); // erstes Frame direkt komplett veredeln
+    el.viewInfo.textContent="AVI/MJPEG · "+state.avi.W+"×"+state.avi.H+" · "+state.fps.toFixed(1)+" fps";
+    el.fileinfo.textContent=f.file.name+" · AVI/MJPEG · "+state.avi.W+"×"+state.avi.H+" · "+
+      state.avi.frames.length+" Frames · "+fmt(state.duration)+" · verarbeitet "+state.PW+"×"+state.PH+
+      (state.avi.audio?" · Ton":"");
+    log("AVI erkannt: "+state.avi.frames.length+" MJPEG-Frames, "+state.fps.toFixed(1)+" fps, "+
+      state.avi.W+"×"+state.avi.H+(state.avi.audio?", PCM-Ton":""));
+   }catch(e){ state.avi=null; state.sourceType="video";
+     log("AVI-Decoder: "+e.message+" – versuche den Browser-Dekoder."); }
+   if(state.sourceType==="avi")return;
+  }
+  el.video.src=state.url; el.video.load();
+  if(state.type==="image"){
+    const im=new Image(); im.onload=()=>{
+      state.duration=0; state.PW=im.naturalWidth; state.PH=im.naturalHeight; state.fps=30;
+      setupCanvases();
+      el.rawCanvas.getContext("2d").drawImage(im,0,0,state.PW,state.PH);
+      el.cleanCanvas.getContext("2d").drawImage(im,0,0,state.PW,state.PH);
+      el.empty.style.display="none"; state.ready=true; renderFiles();
+      el.viewInfo.textContent="Standbild – Modus „Film“ empfohlen";
+      log("Bild geladen: "+state.PW+"×"+state.PH);
+    };
+    im.onerror=()=>log("Bild konnte nicht geladen werden.");
+    im.src=state.url;
+  }
+}
+el.video.onloadedmetadata=async()=>{
+  const v=el.video, curFile=state.files[state.index]?.file;
+  let dur=v.duration;
+  if(!isFinite(dur)||dur<=0){ dur=v.buffered.length?v.buffered.end(v.buffered.length-1):0; }
+  state.duration=isFinite(dur)?Math.max(0,dur):0;
+  const vw=v.videoWidth, vh=v.videoHeight;
+  const cr=cropRect(vw,vh,el.crop.value);
+  const [w,h]=targetSize(vw,vh,cr);
+  state.PW=w; state.PH=h; state.cropSrc=cr; state.srcW=vw; state.srcH=vh;
+  setupCanvases();
+  el.fileinfo.textContent=(state.files[state.index]?state.files[state.index].file.name:"Video")+
+    " · "+vw+"×"+vh+" · "+fmt(state.duration)+" · verarbeitet "+w+"×"+h;
+  state.ready=true; state.fpsDone=false; renderFiles();
+  if(el.fpsSel.value==="auto"){ try{ state.fps=await detectFps(); }catch(e){ state.fps=30; } }
+  else state.fps=+el.fpsSel.value;
+  if(curFile && state.files[state.index]?.file!==curFile)return;
+  state.fpsDone=true;
+  if(el.autoMode.checked)applyAuto();
+  state.outT=state.duration; el.outPoint.value=state.duration.toFixed(1); syncLabels();
+  log("Metadata: "+vw+"×"+vh+", "+fmt(state.duration)+", "+state.fps+" fps, Ziel "+w+"×"+h);
+};
+el.video.onloadeddata=()=>{
+ if(!state.ready||state.type!=="video")return;
+ if(!isFinite(state.duration)||state.duration<=0){
+  const d=el.video.buffered.length?el.video.buffered.end(el.video.buffered.length-1):0;
+  if(isFinite(d)&&d>0){state.duration=d;state.outT=d;el.outPoint.value=d.toFixed(1);
+   syncLabels();drawTimeline();}
+ }
+};
+el.video.onerror=()=>{ if(state.sourceType==="avi"||!el.video.getAttribute("src"))return;
+ log("Video konnte nicht dekodiert werden. AVI/MJPEG wird automatisch über den eingebauten Decoder gelesen; andere Formate ggf. mit ffmpeg umwandeln.");
+ el.empty.textContent="Dieses Videoformat kann der Browser nicht lesen. Bitte mit ffmpeg zu MP4/H.264 oder WebM umwandeln.";
+ el.empty.style.display="grid"; };
+
+async function detectFps(){
+  const v=el.video; v.pause(); v.currentTime=0;
+  return new Promise(res=>{
+    let n=0,t0=null,done=false;
+    const finish=val=>{ if(done)return; done=true; clearTimeout(timer); v.pause();
+      res(clamp(Math.round(val),10,120)); };
+    const timer=setTimeout(()=>finish(30),2200);
+    const cb=(now,meta)=>{
+      if(done)return;
+      const t=meta&&meta.mediaTime!==undefined?meta.mediaTime:v.currentTime;
+      if(t0===null) t0=t;
+      n++;
+      if(t-t0>.45||n>90){
+        const raw=n/Math.max(.01,t-t0), cand=[24,25,30,50,60];
+        const best=cand.reduce((a,b)=>Math.abs(b-raw)<Math.abs(a-raw)?b:a);
+        finish(Math.abs(best-raw)<2.2?best:raw);
+      } else v.requestVideoFrameCallback(cb);
+    };
+    if(v.requestVideoFrameCallback){ v.requestVideoFrameCallback(cb); v.play().catch(()=>finish(30)); }
+    else finish(30);
+  });
+}
+
+/* ---------------- viewer ---------------- */
+function setupCanvases(){
+  const W=state.PW,H=state.PH,z=state.zoom,[OW,OH]=outDims(P());
+  if(el.rawCanvas.width!==W||el.rawCanvas.height!==H){el.rawCanvas.width=W;el.rawCanvas.height=H;}
+  if(el.cleanCanvas.width!==OW||el.cleanCanvas.height!==OH){el.cleanCanvas.width=OW;el.cleanCanvas.height=OH;
+    el.stage.style.setProperty("--split","50%"); el.stage.style.setProperty("--splitR","50%");}
+  el.scrubRaw.width=el.scrubClean.width=160; el.scrubRaw.height=el.scrubClean.height=90;
+  el.stage.style.width=(OW*z)+"px"; el.stage.style.height=(OH*z)+"px";
+  el.stage.classList.toggle("horiz",state.horiz);
+  syncLabels();
+}
+let redrawTimer=0,redrawGen=0;
+function redrawSoon(ms){
+  if(!state.ready||state.busy||state.type!=="video")return;
+  const g=++redrawGen;
+  clearTimeout(redrawTimer);
+  redrawTimer=setTimeout(()=>{ if(g!==redrawGen)return; showAt(state.playhead).catch(()=>{}); },ms||220);
+}
+el.zoomIn.onclick=()=>setZoom(state.zoom>=4?4:state.zoom*2);
+el.zoomOut.onclick=()=>setZoom(state.zoom<=.5?.5:state.zoom/2);
+el.zoomReset.onclick=()=>setZoom(1);
+function setZoom(z){ state.zoom=z; setupCanvases(); el.viewInfo.textContent="Zoom "+Math.round(z*100)+" %"; }
+function setSplit(horiz){ state.horiz=horiz; el.stage.classList.toggle("horiz",horiz);
+  el.splitV.classList.toggle("on",!horiz); el.splitH.classList.toggle("on",horiz);
+  const s=parseFloat(el.stage.style.getPropertyValue("--split"))||50;
+  el.stage.style.setProperty("--split",s+"%"); el.stage.style.setProperty("--splitR",(100-s)+"%"); }
+el.splitV.onclick=()=>setSplit(false); el.splitH.onclick=()=>setSplit(true);
+el.fullscreen.onclick=()=>{ if(document.fullscreenElement)document.exitFullscreen(); else el.stageWrap.requestFullscreen?.(); };
+(function(){
+  let drag=false;
+  function move(e){
+    const r=el.stage.getBoundingClientRect();
+    let p=state.horiz?(e.clientY-r.top)/r.height:(e.clientX-r.left)/r.width;
+    p=clamp(p,0,1);
+    el.stage.style.setProperty("--split",(p*100)+"%");
+    el.stage.style.setProperty("--splitR",((1-p)*100)+"%");
+  }
+  el.stage.addEventListener("pointerdown",e=>{drag=true;el.stage.setPointerCapture(e.pointerId);move(e);});
+  el.stage.addEventListener("pointermove",e=>{if(drag)move(e);});
+  el.stage.addEventListener("pointerup",()=>drag=false);
+  el.stage.addEventListener("pointercancel",()=>drag=false);
+})();
+let flickTimer=null;
+el.flicker.onclick=()=>{
+  if(flickTimer){ clearInterval(flickTimer); flickTimer=null; el.flicker.classList.remove("on");
+    el.cleanCanvas.style.visibility="visible"; return; }
+  el.flicker.classList.add("on"); let v=true;
+  flickTimer=setInterval(()=>{ v=!v; el.cleanCanvas.style.visibility=v?"visible":"hidden"; },220);
+};
+
+/* ---------------- repair engine ---------------- */
+function stats(d,W,bx,by,B,step){
+  let r=0,g=0,b=0,ys=0,ys2=0,cr=0,cb=0,n=0;
+  for(let y=0;y<B;y+=step){ const row=(by+y)*W;
+    for(let x=0;x<B;x+=step){ const i=(row+bx+x)<<2, R=d[i],G=d[i+1],Bl=d[i+2];
+      r+=R;g+=G;b+=Bl; const Y=.299*R+.587*G+.114*Bl; ys+=Y;ys2+=Y*Y;
+      cr+=R-G;cb+=Bl-G;n++; } }
+  r/=n;g/=n;b/=n; const ym=ys/n;
+  return {r,g,b,y:ym,v:Math.max(0,ys2/n-ym*ym),cr:cr/n,cb:cb/n};
+}
+function dist(a,b){ return Math.hypot(a.r-b.r,a.g-b.g,a.b-b.b); }
+function chroma(s){ return Math.hypot(s.cr,s.cb); }
+function matchBlock(d,W,H,bx,by,B,ref,range){
+  let best=null,bestScore=Infinity;
+  for(let dy=-range;dy<=range;dy+=2) for(let dx=-range;dx<=range;dx+=2){
+    const x=bx+dx,y=by+dy; if(x<0||y<0||x+B>W||y+B<H)continue;
+    let s=0;
+    for(let j=0;j<B;j+=2){ const row=(y+j)*W;
+      for(let i=0;i<B;i+=2){ const k=((row+x+i)<<2), k2=(((by+j)*W+bx+i)<<2);
+        s+=Math.abs(d[k]-ref[k2])+Math.abs(d[k+1]-ref[k2+1])+Math.abs(d[k+2]-ref[k2+2]); } }
+    if(s<bestScore){ bestScore=s; best={x,y}; }
+  }
+  return best;
+}
+function rainbowRepair(frames,W,H,p,mask){
+ const K=frames.length,mid=K>>1,cur=frames[mid];
+ const out=new Uint8ClampedArray(cur.data),B=p.block;
+ const cols=Math.floor(W/B),rows=Math.floor(H/B),step=2;
+ let diffSum=0,n=0;
+ for(let by=0;by+B<=H;by+=B){
+  const gy=Math.floor(by/B);
+  for(let bx=0;bx+B<=W;bx+=B){
+   const gx=Math.floor(bx/B),protect=mask&&mask[gy*cols+gx];
+   for(let y=0;y<B;y+=step)for(let x=0;x<B;x+=step){
+    const cbs=[],crs=[],ys=[];
+    for(let k=0;k<K;k++){
+     const i=(((by+y)*W)+bx+x)<<2,d=frames[k].data;
+     const r=d[i],g=d[i+1],b=d[i+2];
+     cbs.push(128-.168736*r-.331264*g+.5*b);
+     crs.push(128+.5*r-.418688*g-.081312*b);
+     ys.push(.299*r+.587*g+.114*b);
+    }
+    cbs.sort((a,b)=>a-b);crs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);
+    const cb=128+(cbs[K>>1]-128)*p.sat,cr=128+(crs[K>>1]-128)*p.sat;
+    const ci0=(((by+y)*W)+bx+x)<<2;
+    const yCur=.299*cur.data[ci0]+.587*cur.data[ci0+1]+.114*cur.data[ci0+2];
+    // Temporale Luma-Median-Beruhigung: entfernt Analogkorn auf statischen Flächen,
+    // schaltet bei Bewegung (große Spanne) automatisch auf das Originalbild zurück.
+    const spread=ys[K-1]-ys[0];
+    const Y=p.lumaFix?ys[K>>1]:(spread<26?yCur*.4+ys[K>>1]*.6:yCur);
+    const R=clamp(Y+1.402*(cr-128),0,255);
+    const G=clamp(Y-.344136*(cb-128)-.714136*(cr-128),0,255);
+    const Bl=clamp(Y+1.772*(cb-128),0,255);
+    const ci=(((by+y)*W)+bx+x)<<2;
+    diffSum+=Math.abs(cur.data[ci]-R)+Math.abs(cur.data[ci+1]-G)+Math.abs(cur.data[ci+2]-Bl);n+=3;
+    for(let yy=0;yy<step;yy++)for(let xx=0;xx<step;xx++){
+     const i=(((by+y+yy)*W)+bx+x+xx)<<2;
+     if(protect){out[i]=cur.data[i];out[i+1]=cur.data[i+1];out[i+2]=cur.data[i+2];}
+     else{out[i]=R;out[i+1]=G;out[i+2]=Bl;}
+    }
+   }
+  }
+ }
+ return {img:new ImageData(out,W,H),score:Math.min(1,diffSum/Math.max(1,n)/70),flagged:0,blocks:cols*rows};
+}
+function cleanFrame(pv,cu,nx,W,H,p,mask,grid){
+  const B=p.block,step=B>=8?2:1,thr=2.15-p.sens*1.55;
+  const cols=Math.floor(W/B),rows=Math.floor(H/B);
+  const top=p.osd?Math.floor(H*Math.min(45,p.osdTop)/100/B)*B:0;
+  const bot=p.osd?H-Math.floor(H*Math.min(45,p.osdBot)/100/B)*B:H;
+  const gridStats=p.dust?new Array(cols*rows):null;
+  const hits=[];let sevSum=0,blocks=0;
+  // Phase 1: alle Blöcke bewerten, bevor etwas verändert wird
+  for(let by=top;by+B<=bot;by+=B){
+    const gy=Math.floor(by/B);
+    for(let bx=0;bx+B<=W;bx+=B){
+      const gx=Math.floor(bx/B),gi=gy*cols+gx;
+      if(mask&&mask[gi])continue;
+      const sP=stats(pv.data,W,bx,by,B,step),sC=stats(cu.data,W,bx,by,B,step),sN=stats(nx.data,W,bx,by,B,step);
+      if(gridStats)gridStats[gi]=sC;
+      const coh=dist(sP,sN),mid={r:(sP.r+sN.r)*.5,g:(sP.g+sN.g)*.5,b:(sP.b+sN.b)*.5};
+      const dev=dist(sC,mid),temp=dev/(coh+15);
+      const cDev=Math.hypot(sC.cr-(sP.cr+sN.cr)*.5,sC.cb-(sP.cb+sN.cb)*.5);
+      const cCoh=Math.hypot(sP.cr-sN.cr,sP.cb-sN.cb),cScore=cDev/(cCoh+9);
+      const lDev=Math.abs(sC.y-(sP.y+sN.y)*.5),lCoh=Math.abs(sP.y-sN.y),lScore=lDev/(lCoh+12);
+      const vJump=Math.abs(sC.v-(sP.v+sN.v)*.5)/(sP.v+sN.v+60)*11;
+      let sev;
+      if(p.mode==="color")sev=cDev>5?cScore:0;
+      else if(p.mode==="snow")sev=Math.max(lScore*.9,vJump);
+      else if(p.mode==="film")sev=Math.max(cScore*.8,lScore*.6,vJump*.5);
+      else sev=Math.max(temp*.95,cScore,lScore*.8,vJump*.7);
+      blocks++;sevSum+=sev;
+      if(sev>thr&&(cDev>4||lDev>6||vJump>=.55))hits.push({bx,by,sP,sC,sN,coh,cDev,lDev,vJump,sev});
+    }
+  }
+  // Szenenwechsel / Blitz: fast alle Blöcke „anders" – kein Glitch, Original behalten
+  if(hits.length>blocks*.55){
+    return {img:new ImageData(new Uint8ClampedArray(cu.data),W,H),score:0.02,flagged:0,blocks,scene:true};
+  }
+  const sorted=hits.map(d=>d.sev).sort((a,b)=>a-b);
+  const med=sorted[sorted.length>>1]||thr;
+  const adapt=clamp(.65+med*.22,.65,1.05);
+  const out=new Uint8ClampedArray(cu.data);
+  // Phase 2: nur echte Glitch-Blöcke reparieren, stärkeangepasst
+  for(const d of hits){
+    const {bx,by,sP,sC,sN,coh,cDev,lDev,sev}=d;
+    const motion=clamp(1-(coh/90)*p.guard,1-p.guard*.9,1);
+    const strength=p.strength*motion*adapt*clamp(.7+sev*.3,.7,1);
+    let bxP=bx,bxN=bx;
+    if(p.blockMatch&&coh>6){
+      const mP=matchBlock(cu.data,W,H,bx,by,B,pv.data,Math.max(2,B>>2));
+      const mN=matchBlock(cu.data,W,H,bx,by,B,nx.data,Math.max(2,B>>2));
+      if(mP)bxP=mP.x;if(mN)bxN=mN.x;
+    }
+    const dPC=dist(sC,sP),dNC=dist(sC,sN);
+    let w=dNC/(dPC+dNC+1);w=clamp(w,.2,.8);
+    const chromaCase=cDev>5&&lDev<Math.max(9,cDev*1.2);
+    const fade=Math.max(1,B/4);
+    for(let y=0;y<B;y++){
+      const row=(by+y)*W;
+      for(let x=0;x<B;x++){
+        const i=(row+bx+x)<<2;
+        const edge=clamp(Math.min(x,B-1-x,y,B-1-y)/fade,0,1);
+        const a=strength*edge;if(a<=0)continue;
+        const jp=((by+y)*W+bxP+x)<<2,jn=((by+y)*W+bxN+x)<<2;
+        const pr=pv.data[jp]*w+nx.data[jn]*(1-w);
+        const pg=pv.data[jp+1]*w+nx.data[jn+1]*(1-w);
+        const pb=pv.data[jp+2]*w+nx.data[jn+2]*(1-w);
+        if((p.mode==="color"||p.mode==="film")&&chromaCase){
+          const yr=.299*pr+.587*pg+.114*pb;
+          out[i]=cu.data[i]+(pr-yr)*a;out[i+1]=cu.data[i+1]+(pg-yr)*a;out[i+2]=cu.data[i+2]+(pb-yr)*a;
+        }else{
+          out[i]=cu.data[i]*(1-a)+pr*a;out[i+1]=cu.data[i+1]*(1-a)+pg*a;out[i+2]=cu.data[i+2]*(1-a)+pb*a;
+        }
+      }
+    }
+  }
+  if(p.dust&&gridStats)dustPass(out,W,H,B,top,bot,mask,cols,rows,gridStats);
+  return {img:new ImageData(out,W,H),score:Math.min(1,sevSum/(Math.max(1,blocks)*1.7)),flagged:hits.length,blocks};
+}
+function dustPass(out,W,H,B,top,bot,mask,cols,rows,g){
+  for(let y=1;y<rows-1;y++) for(let x=1;x<cols-1;x++){
+    if(mask&&mask[y*cols+x])continue;
+    const by=y*B;
+    if(by<top||by>=bot)continue;
+    const c=g[y*cols+x];
+    if(!c)continue;
+    const ny=[],nr=[],ng=[],nb=[];
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy){
+      const s=g[(y+dy)*cols+(x+dx)];
+      if(s){ny.push(s.y);nr.push(s.r);ng.push(s.g);nb.push(s.b);}
+    }
+    if(ny.length<6)continue;
+    const med=(a)=>{a.sort((x,y)=>x-y);return a[a.length>>1];};
+    const my=med(ny),mr=med(nr),mg=med(ng),mb=med(nb);
+    const d=Math.abs(c.y-my); if(d<28||c.v>900)continue;
+    const a=clamp((d-28)/60,0,.75);
+    for(let yy=0;yy<B;yy++){ const row=(y*B+yy)*W;
+      for(let xx=0;xx<B;xx++){ const i=(row+x*B+xx)<<2;
+        out[i]=out[i]*(1-a)+mr*a; out[i+1]=out[i+1]*(1-a)+mg*a; out[i+2]=out[i+2]*(1-a)+mb*a; } }
+  }
+}
+function cleanStill(img,p){
+  const W=img.width,H=img.height,B=p.block,step=B>=16?2:1;
+  const out=new Uint8ClampedArray(img.data);
+  const cols=Math.floor(W/B),rows=Math.floor(H/B),g=[];
+  for(let y=0;y<rows;y++){g[y]=[];for(let x=0;x<cols;x++)g[y][x]=stats(img.data,W,x*B,y*B,B,step);}
+  for(let y=1;y<rows-1;y++)for(let x=1;x<cols-1;x++){
+    const c=g[y][x],ns=[];
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(dx||dy)ns.push(g[y+dy][x+dx]);
+    const mr=ns.map(s=>s.r).sort((a,b)=>a-b)[4];
+    const mg=ns.map(s=>s.g).sort((a,b)=>a-b)[4];
+    const mb=ns.map(s=>s.b).sort((a,b)=>a-b)[4];
+    const cd=Math.hypot(c.cr-(mr-mg),c.cb-(mb-mg));
+    if(cd<p.sens*30+6)continue;
+    const a=p.strength*.8;
+    for(let yy=0;yy<B;yy++){const row=(y*B+yy)*W;
+      for(let xx=0;xx<B;xx++){const i=(row+x*B+xx)<<2,yr=.299*out[i]+.587*out[i+1]+.114*out[i+2];
+        out[i]=out[i]+(mr-yr)*a;out[i+1]=out[i+1]+(mg-yr)*a;out[i+2]=out[i+2]+(mb-yr)*a;}}
+  }
+  return {img:new ImageData(out,W,H),score:.2,flagged:0,blocks:cols*rows};
+}
+
+/* ---------------- Upscaler & Bildverbesserung ---------------- */
+function temporalEnhance(prev,cur,next,W,H,denoise,temporal){
+ if(denoise<=0&&!temporal)return cur;
+ const out=new Uint8ClampedArray(cur.data),B=16,step=2;
+ for(let by=0;by+B<=H;by+=B)for(let bx=0;bx+B<=W;bx+=B){
+  const sp=stats(prev.data,W,bx,by,B,step),sc=stats(cur.data,W,bx,by,B,step),sn=stats(next.data,W,bx,by,B,step);
+  const guard=clamp(1-Math.abs(sp.y-sn.y)/70,.25,1),a=denoise*guard;
+  let px=bx,py=by,nx=bx,ny=by;
+  if(temporal){
+   const mp=matchBlock(cur.data,W,H,bx,by,B,prev.data,4);
+   const mn=matchBlock(cur.data,W,H,bx,by,B,next.data,4);
+   if(mp){px=mp.x;py=mp.y;} if(mn){nx=mn.x;ny=mn.y;}
+  }
+  if(a<=0&&px===bx&&nx===bx)continue;
+  for(let y=0;y<B;y++)for(let x=0;x<B;x++){
+   const i=((by+y)*W+bx+x)<<2;
+   const jp=((clamp(py+y,0,H-1))*W+clamp(px+x,0,W-1))<<2;
+   const jn=((clamp(ny+y,0,H-1))*W+clamp(nx+x,0,W-1))<<2;
+   out[i]  =cur.data[i]  *(1-a)+(prev.data[jp]  +next.data[jn]  )*.5*a;
+   out[i+1]=cur.data[i+1]*(1-a)+(prev.data[jp+1]+next.data[jn+1])*.5*a;
+   out[i+2]=cur.data[i+2]*(1-a)+(prev.data[jp+2]+next.data[jn+2])*.5*a;
+  }
+ }
+ return new ImageData(out,W,H);
+}
+function unsharpCanvas(cv,amount){
+ if(amount<=0)return;
+ const w=cv.width,h=cv.height,tw=Math.max(2,w>>1),th=Math.max(2,h>>1);
+ const t=document.createElement("canvas");t.width=tw;t.height=th;
+ const tc=t.getContext("2d");tc.imageSmoothingEnabled=true;tc.imageSmoothingQuality="high";
+ tc.drawImage(cv,0,0,tw,th);
+ const x=cv.getContext("2d",{willReadFrequently:true});
+ const orig=x.getImageData(0,0,w,h),d=orig.data;
+ x.clearRect(0,0,w,h);x.imageSmoothingQuality="high";x.drawImage(t,0,0,w,h);
+ const b=x.getImageData(0,0,w,h).data;
+ for(let i=0;i<d.length;i+=4){
+  d[i]  =clamp(d[i]  +(d[i]  -b[i]  )*amount,0,255);
+  d[i+1]=clamp(d[i+1]+(d[i+1]-b[i+1])*amount,0,255);
+  d[i+2]=clamp(d[i+2]+(d[i+2]-b[i+2])*amount,0,255);
+ }
+ x.putImageData(orig,0,0);
+}
+function gradeCanvas(cv,auto,sat,wb){
+ if(!auto&&sat===1&&!wb)return;
+ const x=cv.getContext("2d",{willReadFrequently:true});
+ const img=x.getImageData(0,0,cv.width,cv.height),d=img.data;
+ let lo=0,hi=255,kr=1,kg=1,kb=1;
+ if(auto){
+  let mn=255,mx=0;
+  for(let i=0;i<d.length;i+=64){
+   const y=.299*d[i]+.587*d[i+1]+.114*d[i+2];
+   if(y<mn)mn=y; if(y>mx)mx=y;
+  }
+  if(mx-mn>12){lo=mn+(mx-mn)*.01;hi=mx-(mx-mn)*.01;}
+ }
+ if(wb){ // sanfter Grauwelt-Weißabgleich (45 %), gegen Grün-/Cyan-Stich von Analog-DVRs
+  let r=0,g=0,b=0,n=0;
+  for(let i=0;i<d.length;i+=64){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
+  r/=n;g/=n;b/=n;
+  const avg=(r+g+b)/3;
+  kr=1+((avg/(r||1))-1)*.45;kg=1+((avg/(g||1))-1)*.45;kb=1+((avg/(b||1))-1)*.45;
+ }
+ const sc=hi>lo?255/(hi-lo):1;
+ for(let i=0;i<d.length;i+=4){
+  let r=d[i],g=d[i+1],b=d[i+2];
+  if(auto){ // nur 55 % Levels, damit dunkle Szenen nicht ausgewaschen werden
+   r+=(clamp((r-lo)*sc,0,255)-r)*.55;
+   g+=(clamp((g-lo)*sc,0,255)-g)*.55;
+   b+=(clamp((b-lo)*sc,0,255)-b)*.55;
+  }
+  if(wb){r*=kr;g*=kg;b*=kb;}
+  if(sat!==1){const y=.299*r+.587*g+.114*b;r=y+(r-y)*sat;g=y+(g-y)*sat;b=y+(b-y)*sat;}
+  d[i]=clamp(r,0,255);d[i+1]=clamp(g,0,255);d[i+2]=clamp(b,0,255);
+ }
+ x.putImageData(img,0,0);
+}
+function superRes(frames,W,H,scale,p,cv){
+ const OW=Math.max(2,Math.round(W*scale)),OH=Math.max(2,Math.round(H*scale));
+ if(cv.width!==OW||cv.height!==OH){cv.width=OW;cv.height=OH;}
+ const ctx=cv.getContext("2d",{willReadFrequently:true});
+ const img=ctx.createImageData(OW,OH),d=img.data;
+ const K=frames.length,mid=K>>1,disps=[];
+ // grobe Bewegung pro Frame gegen das Mittelframe schätzen
+ for(let k=0;k<K;k++){
+  if(k===mid){disps.push({x:0,y:0});continue;}
+  let dx=0,dy=0,n=0;
+  for(let gy=0;gy<3;gy++)for(let gx=0;gx<3;gx++){
+   const bx=clampi2(Math.floor(W*(gx+1)/4/32)*32,0,W-33);
+   const by=clampi2(Math.floor(H*(gy+1)/4/32)*32,0,H-33);
+   const m=matchBlock(frames[k].data,W,H,bx,by,32,frames[mid].data,8);
+   if(m){dx+=m.x-bx;dy+=m.y-by;n++;}
+  }
+  disps.push(n?{x:dx/n,y:dy/n}:{x:0,y:0});
+ }
+ // Luma-Ebenen vorberechnen: Detail-Fusion nur auf Helligkeit, Farbe kommt
+ // ausschließlich aus dem bereits entfärbten Mittelframe (keine Regenbogen-Rückkehr).
+ const lum=[];
+ for(let k=0;k<K;k++){
+  const src=frames[k].data,L=new Float32Array(W*H);
+  for(let i=0,j=0;i<L.length;i++,j+=4)L[i]=.299*src[j]+.587*src[j+1]+.114*src[j+2];
+  lum.push(L);
+ }
+ const vals=new Float32Array(K),ci=(v,a,b)=>v<a?a:v>b?b:v;
+ const cen=frames[mid].data;
+ function sampL(L,x,y){
+  const x0=ci(Math.floor(x),0,W-1),y0=ci(Math.floor(y),0,H-1);
+  const x1=Math.min(W-1,x0+1),y1=Math.min(H-1,y0+1);
+  const fx=ci(x-x0,0,1),fy=ci(y-y0,0,1);
+  const a=L[y0*W+x0],b=L[y0*W+x1],e=L[y1*W+x0],f=L[y1*W+x1];
+  return (a*(1-fx)+b*fx)*(1-fy)+(e*(1-fx)+f*fx)*fy;
+ }
+ function sampC(c,x,y){
+  const x0=ci(Math.floor(x),0,W-1),y0=ci(Math.floor(y),0,H-1);
+  const x1=Math.min(W-1,x0+1),y1=Math.min(H-1,y0+1);
+  const fx=ci(x-x0,0,1),fy=ci(y-y0,0,1);
+  const a=((y0*W+x0)<<2)+c,b=((y0*W+x1)<<2)+c;
+  const e=((y1*W+x0)<<2)+c,f=((y1*W+x1)<<2)+c;
+  return (cen[a]*(1-fx)+cen[b]*fx)*(1-fy)+(cen[e]*(1-fx)+cen[f]*fx)*fy;
+ }
+ for(let oy=0;oy<OH;oy++){
+  const by=oy/scale;
+  for(let ox=0;ox<OW;ox++){
+   const bx=ox/scale,oi=(oy*OW+ox)<<2;
+   let sum=0;
+   for(let k=0;k<K;k++){const v=sampL(lum[k],bx+disps[k].x,by+disps[k].y);vals[k]=v;sum+=v;}
+   const mean=sum/K;
+   let best=mean,bd=Infinity;
+   for(let k=0;k<K;k++){const dd=Math.abs(vals[k]-mean);if(dd<bd){bd=dd;best=vals[k];}}
+   const Y=ci(best+(best-mean)*p.srSharp,0,255);
+   const R=sampC(0,bx,by),G=sampC(1,bx,by),B=sampC(2,bx,by);
+   const cb=128-.168736*R-.331264*G+.5*B,cr=128+.5*R-.418688*G-.081312*B;
+   d[oi]=ci(Y+1.402*(cr-128),0,255);
+   d[oi+1]=ci(Y-.344136*(cb-128)-.714136*(cr-128),0,255);
+   d[oi+2]=ci(Y+1.772*(cb-128),0,255);
+   d[oi+3]=255;
+  }
+ }
+ ctx.putImageData(img,0,0);
+ return cv;
+}
+function clampi2(v,a,b){return v<a?a:v>b?b:v;}
+function flipCanvas(cv){
+ const t=document.createElement("canvas");t.width=cv.width;t.height=cv.height;
+ const tx=t.getContext("2d");tx.translate(t.width,0);tx.scale(-1,1);tx.drawImage(cv,0,0);
+ const x=cv.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);x.drawImage(t,0,0);
+}
+function enhanceFrame(base,prev,cur,next,p,tw,th,cache){
+ if(p.filter==="superres"&&p.frames&&p.frames.length>1&&tw>base.width){
+  const cv=superRes(p.frames,base.width,base.height,tw/base.width,p,cache.up);
+  if(p.unsharp>0)unsharpCanvas(cv,p.unsharp);
+  gradeCanvas(cv,p.autoContrast,p.sat,p.wb);
+  if(p.flip)flipCanvas(cv);
+  return cv;
+ }
+ let src=base;
+ if(p.denoise>0||p.temporalDetail){
+  const fused=temporalEnhance(prev,cur,next,base.width,base.height,p.denoise,p.temporalDetail);
+  if(cache.fuse.width!==base.width||cache.fuse.height!==base.height){
+   cache.fuse.width=base.width;cache.fuse.height=base.height;
+  }
+  cache.fctx.putImageData(fused,0,0);src=cache.fuse;
+ }
+ if(cache.up.width!==tw||cache.up.height!==th){cache.up.width=tw;cache.up.height=th;}
+ const ux=cache.ux;
+ ux.setTransform(1,0,0,1,0,0);ux.clearRect(0,0,tw,th);
+ ux.imageSmoothingEnabled=true;ux.imageSmoothingQuality=p.filter;
+ if(p.flip){ux.translate(tw,0);ux.scale(-1,1);}
+ ux.drawImage(src,0,0,tw,th);
+ unsharpCanvas(cache.up,p.unsharp);
+ gradeCanvas(cache.up,p.autoContrast,p.sat,p.wb);
+ return cache.up;
+}
+
+/* ---------------- WebM muxer ---------------- */
+const hex=h=>{const a=new Uint8Array(h.length/2);for(let i=0;i<a.length;i++)a[i]=parseInt(h.substr(i*2,2),16);return a;};
+const ID={EBML:hex("1A45DFA3"),Segment:hex("18538067"),Info:hex("1549A966"),Tracks:hex("1654AE6B"),
+ TrackEntry:hex("AE"),Cluster:hex("1F43B675"),SimpleBlock:hex("A3"),EBMLVersion:hex("4286"),
+ EBMLReadVersion:hex("42F7"),EBMLMaxIDLength:hex("42F2"),EBMLMaxSizeLength:hex("42F3"),DocType:hex("4282"),
+ DocTypeVersion:hex("4287"),DocTypeReadVersion:hex("4285"),TimecodeScale:hex("2AD7B1"),MuxingApp:hex("4D80"),
+ WritingApp:hex("5741"),Duration:hex("4489"),TrackNumber:hex("D7"),TrackUID:hex("73C5"),TrackType:hex("83"),
+ CodecID:hex("86"),CodecPrivate:hex("63A2"),Video:hex("E0"),PixelWidth:hex("B0"),PixelHeight:hex("BA"),
+ Audio:hex("E1"),SamplingFrequency:hex("B5"),Channels:hex("9F"),Timecode:hex("E7"),DisplayWidth:hex("B6"),
+ DisplayHeight:hex("B7"),SeekHead:hex("114D9B74"),Seek:hex("4DBB"),SeekID:hex("53AB"),SeekPosition:hex("53AC")};
+function cat(...a){let n=0;for(const x of a)n+=x.length;const r=new Uint8Array(n);let o=0;for(const x of a){r.set(x,o);o+=x.length;}return r;}
+function vint(v,o){const b=new Uint8Array(o);let x=v;for(let i=o-1;i>=0;i--){b[i]=x&255;x=Math.floor(x/256);}b[0]|=1<<(8-o);return b;}
+function sizeV(n){let o=1;while(n>=Math.pow(2,7*o)-1&&o<8)o++;return vint(n,o);}
+function ubytes(n){n=Math.max(0,Math.floor(n));let o=1;while(n>=Math.pow(256,o)&&o<8)o++;const b=new Uint8Array(o);let v=n;for(let i=o-1;i>=0;i--){b[i]=v&255;v=Math.floor(v/256);}return b;}
+function sbytes(s){return new TextEncoder().encode(s);}
+function f64(v){const b=new Uint8Array(8);new DataView(b.buffer).setFloat64(0,v,false);return b;}
+function elem(id,d){return cat(id,sizeV(d.length),d);}
+function ue(id,n){return elem(id,ubytes(n));}
+function se(id,s){return elem(id,sbytes(s));}
+class WebMMuxer{
+ constructor(w,h,codecId,hasAudio,durationMs){
+  this.chunks=[];this.hasAudio=hasAudio;
+  const ebml=elem(ID.EBML,cat(ue(ID.EBMLVersion,1),ue(ID.EBMLReadVersion,1),ue(ID.EBMLMaxIDLength,4),
+    ue(ID.EBMLMaxSizeLength,8),se(ID.DocType,"webm"),ue(ID.DocTypeVersion,4),ue(ID.DocTypeReadVersion,2)));
+  const info=elem(ID.Info,cat(ue(ID.TimecodeScale,1000000),se(ID.MuxingApp,"DVR Nogdor v2"),
+    se(ID.WritingApp,"DVR Nogdor v2"),elem(ID.Duration,f64(durationMs||0))));
+  const priv=codecId==="V_VP8"?new Uint8Array([0x9d,0x01,0x2a]):null;
+  const vt=elem(ID.TrackEntry,cat(ue(ID.TrackNumber,1),ue(ID.TrackUID,Math.floor(Math.random()*1e9)+1),
+    ue(ID.TrackType,1),se(ID.CodecID,codecId),...(priv?[elem(ID.CodecPrivate,priv)]:[]),
+    elem(ID.Video,cat(ue(ID.PixelWidth,w),ue(ID.PixelHeight,h),ue(ID.DisplayWidth,w),ue(ID.DisplayHeight,h)))));
+  const tracks=[vt];
+  if(hasAudio){
+    const head=new Uint8Array(19);head.set(sbytes("OpusHead"),0);head[8]=1;head[9]=2;
+    head[10]=56;head[11]=1;new DataView(head.buffer).setUint32(12,48000,true);
+    const tags=cat(sbytes("OpusTags"),new Uint8Array(8));
+    tracks.push(elem(ID.TrackEntry,cat(ue(ID.TrackNumber,2),ue(ID.TrackUID,Math.floor(Math.random()*1e9)+1),
+      ue(ID.TrackType,2),se(ID.CodecID,"A_OPUS"),elem(ID.CodecPrivate,cat(head,tags)),
+      elem(ID.Audio,cat(elem(ID.SamplingFrequency,f64(48000)),ue(ID.Channels,2))))));
+  }
+  this.header=cat(ebml,ID.Segment,new Uint8Array([1,255,255,255,255,255,255,255]),info,elem(ID.Tracks,cat(...tracks)));
+ }
+ addVideo(c){const b=new Uint8Array(c.byteLength);c.copyTo(b);this.push(1,c.timestamp,b,c.type==="key");}
+ addAudio(c){const b=new Uint8Array(c.byteLength);c.copyTo(b);this.push(2,c.timestamp,b,false);}
+ push(track,tUs,data,key){this.chunks.push({track,t:Math.round(tUs/1000),data,key});}
+ build(){
+  this.chunks.sort((a,b)=>a.t-b.t||a.track-b.track);
+  const parts=[this.header];let i=0;
+  while(i<this.chunks.length){
+   const start=this.chunks[i].t,cluster=[];
+   while(i<this.chunks.length&&this.chunks[i].t-start<2000){
+    const c=this.chunks[i],rel=clamp(c.t-start,-32768,32767);
+    const sb=new Uint8Array(4+c.data.length);sb.set(vint(c.track,1),0);
+    new DataView(sb.buffer).setInt16(1,rel,false);sb[3]=c.key?0x80:0;sb.set(c.data,4);
+    cluster.push(elem(ID.SimpleBlock,sb));i++;
+   }
+   parts.push(elem(ID.Cluster,cat(elem(ID.Timecode,ubytes(start)),...cluster)));
+  }
+  return new Blob(parts,{type:"video/webm"});
+ }
+}
+
+/* ---------------- audio ---------------- */
+async function decodeAudio(file){
+ const Ctx=window.AudioContext||window.webkitAudioContext; if(!Ctx)throw new Error("kein AudioContext");
+ const ctx=new Ctx(); try{return await ctx.decodeAudioData(await file.arrayBuffer());}
+ finally{ctx.close().catch(()=>{});}
+}
+function sliceAudio(buf,a,b){
+ const sr=buf.sampleRate,s=clamp(Math.floor(a*sr),0,buf.length),e=clamp(Math.ceil(b*sr),s+1,buf.length);
+ const chans=buf.numberOfChannels,data=[];
+ for(let c=0;c<chans;c++)data.push(buf.getChannelData(c).slice(s,e));
+ return {sampleRate:sr,numberOfChannels:chans,length:e-s,duration:(e-s)/sr,
+  getChannelData:c=>data[Math.min(c,chans-1)]};
+}
+async function encodeAudio(buf,muxer,abr,gain){
+ const sup=await AudioEncoder.isConfigSupported({codec:"opus",sampleRate:48000,numberOfChannels:2,bitrate:abr*1000});
+ if(!sup.supported)throw new Error("Opus nicht unterstützt");
+ const enc=new AudioEncoder({output:c=>muxer.addAudio(c),error:e=>log("Audio-Encoder: "+e.message)});
+ enc.configure({codec:"opus",sampleRate:48000,numberOfChannels:2,bitrate:abr*1000});
+ const N=960,c0=buf.getChannelData(0),c1=buf.numberOfChannels>1?buf.getChannelData(1):c0;
+ const sr=buf.sampleRate||48000,ratio=48000/sr;
+ const total=Math.max(1,Math.round(buf.length*ratio));
+ for(let o=0;o<total;o+=N){
+  const n=Math.min(N,total-o),d=new Float32Array(n*2);
+  if(ratio===1){ // schon 48 kHz: direkt kopieren
+   d.set(c0.subarray(o,o+n),0);d.set(c1.subarray(o,o+n),n);
+  }else{ // z. B. DVR-PCM mit 8 kHz sauber auf 48 kHz hochrechnen
+   for(let i=0;i<n;i++){
+    const pos=(o+i)/ratio,i0=Math.floor(pos),fr=pos-i0,i1=Math.min(buf.length-1,i0+1);
+    let a=c0[i0]||0,b=c0[i1]||0,a1=c1[i0]||0,b1=c1[i1]||0;
+    d[i]=a+(b-a)*fr;d[n+i]=a1+(b1-a1)*fr;
+   }
+  }
+  if(gain&&gain!==1)for(let i=0;i<d.length;i++)d[i]*=gain;
+  const ad=new AudioData({format:"f32-planar",sampleRate:48000,numberOfFrames:n,numberOfChannels:2,
+   timestamp:Math.round(o/48000*1e6),data:d});enc.encode(ad);ad.close();
+ }
+ await enc.flush(); log("Ton: "+buf.duration.toFixed(1)+" s als Opus ("+abr+" kbit/s)");
+}
+
+/* ---------------- frame source ---------------- */
+function seekTo(t){
+ return new Promise(res=>{
+  const v=el.video;
+  if(Math.abs(v.currentTime-t)<1e-6){res();return;}
+  let done=false;
+  const fin=()=>{if(done)return;done=true;v.removeEventListener("seeked",fin);res();};
+  v.addEventListener("seeked",fin);v.currentTime=t;
+  setTimeout(fin,2500);
+ });
+}
+async function loadFrame(index,ctx){
+ const cr=state.cropSrc||{x:0,y:0,w:state.srcW||state.PW,h:state.srcH||state.PH};
+ if(state.sourceType==="avi"){
+  try{
+   const bmp=await decodeAviFrame(clamp(index,0,state.avi.frames.length-1));
+   ctx.drawImage(bmp,cr.x,cr.y,cr.w,cr.h,0,0,state.PW,state.PH);
+   if(bmp.close)bmp.close();
+  }catch(e){
+   if(!state.frameErrorShown){
+    log("Einzelne AVI-Frames konnten nicht dekodiert werden – Verarbeitung läuft weiter.");
+    state.frameErrorShown=true;
+   }
+   // Canvas behält das letzte gültige Bild, statt abzubrechen
+  }
+ }else{
+  await seekTo(clamp(index/state.fps+1e-4,0,Math.max(0,state.duration-.001)));
+  ctx.drawImage(el.video,cr.x,cr.y,cr.w,cr.h,0,0,state.PW,state.PH);
+ }
+ return ctx.getImageData(0,0,state.PW,state.PH);
+}
+async function buildOsdMask(p,start,end){
+ const cols=Math.floor(state.PW/p.block),rows=Math.floor(state.PH/p.block);
+ const mask=new Uint8Array(cols*rows),samples=[];
+ const c=document.createElement("canvas");c.width=state.PW;c.height=state.PH;
+ const cx=c.getContext("2d",{willReadFrequently:true});
+ const n=8;
+ for(let i=0;i<n;i++){
+  const t=start+(end-start)*(i+.5)/n;
+  const fi=Math.floor(t*state.fps);
+  samples.push(await loadFrame(fi,cx));
+ }
+ for(let by=0;by<rows;by++)for(let bx=0;bx<cols;bx++){
+  const vals=[];let spatial=0;
+  for(let k=0;k<n;k++)vals.push(stats(samples[k].data,state.PW,bx*p.block,by*p.block,p.block,2).y);
+  const mean=vals.reduce((a,b)=>a+b,0)/n;
+  const tv=vals.reduce((a,b)=>a+(b-mean)*(b-mean),0)/n;
+  const s=stats(samples[0].data,state.PW,bx*p.block,by*p.block,p.block,2);spatial=s.v;
+  if(spatial>90&&tv<22)mask[by*cols+bx]=1;
+ }
+ state.osdMask=mask; log("OSD-Analyse: "+(mask.reduce((a,b)=>a+b,0))+" geschützte Blöcke");
+ return mask;
+}
+
+/* ---------------- main pass ---------------- */
+async function runPass(kind){
+ if(state.busy||!state.ready)return;
+ setBusy(true);
+ try{ await runPassInner(kind); }
+ catch(e){ log("Fehler beim Verarbeiten: "+(e&&e.message||e)); progress(1,"Fehler"); }
+ finally{ setBusy(false); }
+}
+async function runPassInner(kind){
+ if(!state.ready)return;
+ if(state.type==="video"&&(!isFinite(state.duration)||state.duration<=0)){
+  const v=el.video,d=v.buffered.length?v.buffered.end(v.buffered.length-1):0;
+  if(isFinite(d)&&d>0)state.duration=d;
+ }
+ if(state.type==="video"&&!state.duration){log("Kein Video geladen.");return;}
+ state.abort=false;setBusy(true);state.passT0=performance.now();
+ el.empty.style.display="none";
+ const p=P(),W=state.PW,H=state.PH,fps=p.fps||state.fps;
+ const [OW,OH]=outDims(p);
+ const TW=OW, TH=OH;
+ const start=clamp(state.inT,0,Math.max(0,state.duration-.01));
+ const end=clamp(state.outT>state.inT?state.outT:state.duration,start+.02,state.duration);
+ state.passStart=start; state.passEnd=end;
+ const startIdx=Math.floor(start*fps),endIdx=Math.floor(end*fps);
+ const total=Math.max(1,Math.floor((endIdx-startIdx)/p.step)+1);
+ const thumbEvery=Math.max(2,Math.ceil(total/400));
+ log("--- "+({preview:"Analyse",export:"Export",batch:"Stapel"}[kind])+" --- "+fmt(start)+" → "+fmt(end)+" · "+total+" Frames · "+W+"×"+H);
+ state.scores=[];state.thumbs=[];state.buffer=[];state.cleanBuf=[];state.flaggedBlocks=0;state.totalBlocks=0;state.worstIdx=0;
+ state.frameErrorShown=false;
+
+ const rawCtx=el.rawCanvas.getContext("2d",{willReadFrequently:true});
+ const clCtx=el.cleanCanvas.getContext("2d");
+ const work=document.createElement("canvas");work.width=W;work.height=H;
+ const wctx=work.getContext("2d",{willReadFrequently:true});
+ const out=document.createElement("canvas");out.width=OW;out.height=OH;
+ const octx=out.getContext("2d");
+ const cache={
+  fuse:document.createElement("canvas"),up:document.createElement("canvas")
+ };
+ cache.fctx=cache.fuse.getContext("2d",{willReadFrequently:true});
+ cache.ux=cache.up.getContext("2d",{willReadFrequently:true});
+ let encoder=null,muxer=null,audioPromise=null,rec=null,vTrack=null,codecId="V_VP9";
+
+ if(kind!=="preview"){
+  if(window.VideoEncoder){
+   let audioBuf=null;
+   if(p.ton&&window.AudioEncoder&&state.type==="video"){
+    try{
+     const src=state.sourceType==="avi"&&state.avi.audio
+       ?state.avi.audio
+       :await decodeAudio(state.files[state.index].file);
+     audioBuf=sliceAudio(src,start,end);
+    }
+    catch(e){log("Ton nicht dekodierbar ("+e.message+") – Video ohne Ton.");}
+   }
+   const bitrate=Math.min(30000000,Math.max(400000,Math.round(OW*OH*fps*p.quality)));
+   let codec=p.codec==="vp8"?"vp8":"vp09.00."+vp9Level(OW,OH)+".08";
+   codecId=p.codec==="vp8"?"V_VP8":"V_VP9";
+   const cfg={codec,width:OW,height:OH,bitrate,framerate:fps,latencyMode:"quality"};
+   try{
+    const s=await VideoEncoder.isConfigSupported(cfg);if(!s.supported)throw new Error("nicht unterstützt");
+   }catch(e){
+    codecId="V_VP8";cfg.codec="vp8";
+    log("Codec-Fallback → VP8 (VP9 in "+OW+"×"+OH+" nicht unterstützt)");
+   }
+   muxer=new WebMMuxer(OW,OH,codecId,!!audioBuf,Math.round((end-start)*1000));
+   encoder=new VideoEncoder({output:c=>muxer.addVideo(c),error:e=>log("Video-Encoder: "+e.message)});
+   encoder.configure(cfg);
+   if(audioBuf)audioPromise=encodeAudio(audioBuf,muxer,p.ab,p.gain).catch(e=>log("Audio: "+e.message));
+   log("Encoder: "+codecId+", "+(bitrate/1e6).toFixed(2)+" Mbit/s"+(audioBuf?", Opus":""));
+  }else if(work.captureStream&&window.MediaRecorder){
+   const types=["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+   const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
+   const stream=work.captureStream(0);
+   vTrack=stream.getVideoTracks()[0];
+   if(p.ton&&el.video.captureStream){
+    el.video.captureStream().getAudioTracks().forEach(t=>stream.addTrack(t));
+   }
+   rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+   const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};
+   rec._chunks=chunks;rec.start(200);
+   log("WebCodecs fehlt → MediaRecorder-Fallback (Echtzeit)");
+  }
+ }
+
+ let mask=null;
+ if(p.autoOsd&&state.type==="video"&&kind!=="preview") mask=await buildOsdMask(p,start,end);
+
+ let idx=0,pushed=0,lastT=null;
+ const rainbow=p.mode==="rainbow",radius=rainbow?Math.max(1,p.radius):1,need=2*radius+1;
+ // Bei Frame-Schritt > 1 müssen die Zeitstempel mitwachsen, sonst läuft der Export zu schnell
+ const tsStep=(p.fast||state.sourceType==="avi")?Math.max(1,p.step):1;
+ const nextTS=()=>Math.round((startIdx+pushed++*tsStep)/fps*1e6);
+ async function emit(img,tUs){
+  state.buffer.push({img,t:tUs});
+  while(state.buffer.length>=need){
+   const mid=Math.min(radius,state.buffer.length-1);
+   const a=state.buffer[Math.max(0,mid-1)],b=state.buffer[mid],c=state.buffer[Math.min(state.buffer.length-1,mid+1)];
+   const res=state.type==="image"?cleanStill(b.img,p):rainbow
+     ?rainbowRepair(state.buffer.slice(0,need).map(x=>x.img),W,H,p,mask)
+     :cleanFrame(a.img,b.img,c.img,W,H,p,mask,null);
+   state.buffer.shift();
+   state.cleanBuf.push(res.img);if(state.cleanBuf.length>need+2)state.cleanBuf.shift();
+   state.scores.push(res.score);state.flaggedBlocks+=res.flagged;state.totalBlocks+=res.blocks;
+   if(res.score>state.scores[state.worstIdx])state.worstIdx=state.scores.length-1;
+   wctx.putImageData(res.img,0,0);
+   const pp=rainbow?{...p,temporalDetail:false,denoise:0}:p;
+   if(p.filter==="superres")pp.frames=state.cleanBuf.slice(-need);
+   const enhanced=enhanceFrame(work,a.img,b.img,c.img,pp,TW,TH,cache);
+   if(kind==="preview"){
+    clCtx.clearRect(0,0,OW,OH);clCtx.drawImage(enhanced,0,0,OW,OH);
+    if(idx%thumbEvery===0){
+     const tc=document.createElement("canvas");tc.width=160;tc.height=90;const tx=tc.getContext("2d");
+     tx.drawImage(el.rawCanvas,0,0,160,90);const r=tx.getImageData(0,0,160,90);
+     tx.clearRect(0,0,160,90);tx.drawImage(el.cleanCanvas,0,0,160,90);
+     state.thumbs.push({t:tUs/1e6,r,c:tx.getImageData(0,0,160,90)});
+     if(state.thumbs.length>600)state.thumbs.shift();
+    }
+   }else if(idx%30===0){
+    clCtx.clearRect(0,0,OW,OH);clCtx.drawImage(enhanced,0,0,OW,OH);
+   }
+   if(encoder){
+    octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,OW,OH);
+    octx.drawImage(enhanced,0,0,OW,OH);
+    let dur=Math.round(1e6/fps);
+    if(lastT!==null){const d=tUs-lastT;if(d>500&&d<600000)dur=d;}
+    lastT=tUs;
+    let guard=0; // Backpressure: verhindert Speicher-Explosion bei 3×/4× HiRes
+    while(encoder.encodeQueueSize>4&&guard++<4000)await tick();
+    const vf=new VideoFrame(out,{timestamp:b.t,duration:dur});
+    encoder.encode(vf,{keyFrame:idx%60===0});vf.close();
+   } else if(vTrack){
+    octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,OW,OH);
+    octx.drawImage(enhanced,0,0,OW,OH);
+    vTrack.requestFrame();
+   }
+   idx++;
+  }
+ }
+ if(state.type==="image"){
+  const im=el.rawCanvas.getContext("2d").getImageData(0,0,W,H);
+  for(let k=0;k<15;k++){ await emit(im,nextTS()); if(k%4===0)await tick(); }
+ }else{
+  el.video.pause();el.video.muted=true;
+  const v=el.video;
+  if(state.sourceType!=="avi")v.currentTime=start;
+  const firstC=document.createElement("canvas");firstC.width=W;firstC.height=H;
+  const fc=firstC.getContext("2d",{willReadFrequently:true});
+  const first=await loadFrame(startIdx,fc);
+  await emit(first,nextTS());await emit(first,nextTS());
+  if(p.fast||state.sourceType==="avi"){
+   for(let n=startIdx;n<=endIdx;n+=p.step){
+    if(state.abort)break;
+    const im=await loadFrame(n,rawCtx);
+    await emit(im,nextTS());
+    if(n%Math.max(1,p.step*2)===0){
+     progress((n-startIdx)/Math.max(1,endIdx-startIdx),"Frame "+idx+" · "+fmt(n/fps));await tick();
+    }
+   }
+  }else{
+   let lastDrawn=-1;
+   await new Promise(res=>{
+    const cb=(now,meta)=>{
+     if(state.abort){res();return;}
+     const t=meta&&meta.mediaTime!==undefined?meta.mediaTime:v.currentTime;
+     if(t>=start&&t<=end&&t>lastDrawn+1e-5){lastDrawn=t;
+      loadFrame(Math.floor(t*fps),rawCtx).then(im=>emit(im,nextTS()));
+      progress((t-start)/Math.max(.01,end-start),"Frame "+idx+" · "+fmt(t));}
+     if(t>=end||v.ended){res();return;}
+     v.requestVideoFrameCallback(cb);
+    };
+    v.requestVideoFrameCallback(cb);v.currentTime=start;v.play().catch(()=>res());
+   });
+  }
+  // Restframes
+  while(state.buffer.length>=2){
+   const b=state.buffer[0],c=state.buffer[1];
+   const res=state.type==="image"?cleanStill(b.img,p):rainbow
+     ?rainbowRepair(state.buffer.map(x=>x.img),W,H,p,mask)
+     :cleanFrame(b.img,b.img,c.img,W,H,p,mask,null);
+   state.buffer.shift();state.scores.push(res.score);
+   state.cleanBuf.push(res.img);if(state.cleanBuf.length>need+2)state.cleanBuf.shift();
+   wctx.putImageData(res.img,0,0);
+   const pp=rainbow?{...p,temporalDetail:false,denoise:0}:p;
+   if(p.filter==="superres")pp.frames=state.cleanBuf.slice(-need);
+   const enhanced=enhanceFrame(work,b.img,b.img,c.img,pp,TW,TH,cache);
+   clCtx.clearRect(0,0,OW,OH);clCtx.drawImage(enhanced,0,0,OW,OH);
+   if(encoder){
+    octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,OW,OH);
+    octx.drawImage(enhanced,0,0,OW,OH);
+    let guard=0;
+    while(encoder.encodeQueueSize>4&&guard++<4000)await tick();
+    const vf=new VideoFrame(out,{timestamp:b.t,duration:Math.round(1e6/fps)});encoder.encode(vf,{keyFrame:false});vf.close();
+   } else if(vTrack){ octx.setTransform(1,0,0,1,0,0);octx.clearRect(0,0,OW,OH);octx.drawImage(enhanced,0,0,OW,OH);vTrack.requestFrame(); }
+   idx++;
+  }
+ }
+ progress(.99,"Finalisiere … (Encoder)");
+ let blob=null;
+ if(encoder){
+  try{
+   await Promise.race([encoder.flush(),new Promise((_,rej)=>setTimeout(()=>rej(new Error("keine Antwort")),60000))]);
+  }catch(e){
+   log("Encoder-Timeout bei "+OW+"×"+OH+": "+e.message+" – bitte 2× oder VP8 wählen.");
+   try{encoder.close();}catch(e2){}
+  }
+  if(audioPromise)await audioPromise;
+  if(muxer.chunks.filter(c=>c.track===1).length)blob=muxer.build();
+  else log("Export fehlgeschlagen: kein Videoframe fertig encodiert. Bitte kleinere Auflösung oder VP8 wählen.");
+ }
+ else if(rec){const stopped=new Promise(r=>rec.onstop=()=>r());rec.stop();await stopped;
+  blob=new Blob(rec._chunks,{type:rec.mimeType||"video/webm"});}
+
+ updateStats();drawTimeline();
+ if(blob&&blob.size>0){
+  const base=(state.files[state.index]?.file.name||"clip").replace(/\.[^.]+$/,"");
+  addResult({name:"dvr-nogdor-"+base+".webm",blob,kind});
+  log("Fertig: "+(blob.size/1048576).toFixed(2)+" MB");
+ }
+ progress(1,"Fertig");setBusy(false);log("--- Ende ---");
+}
+
+/* ---------------- stats / timeline ---------------- */
+function updateStats(){
+ const s=state.scores;if(!s.length)return;
+ const ratio=state.totalBlocks?state.flaggedBlocks/state.totalBlocks:0;
+ const health=Math.round(100*(1-Math.min(1,ratio*1.7)));
+ const bad=s.filter(x=>x>.08).length;
+ el.health.innerHTML=health+'<small> / 100</small>';
+ el.health.style.color=health>80?"var(--good)":health>55?"var(--accent2)":"var(--bad)";
+ el.glitchPct.innerHTML=Math.round(bad/s.length*100)+'<small> %</small>';
+ const ws=state.passStart||0,we=state.passEnd||state.duration;
+ el.worst.innerHTML='<small style="font-size:13px">'+fmt(ws+(we-ws)*state.worstIdx/s.length)+'</small>';
+ el.frameCount.textContent=s.length;
+ el.blockStat.innerHTML=state.totalBlocks?state.flaggedBlocks+'<small> Blöcke</small>':"–";
+ const rows=s.map((v,i)=>(i+1)+","+((state.passStart||0)+i/state.fps).toFixed(3)+","+v.toFixed(4)).join("\n");
+ state.csv="frame,zeit_s,glitch_score\n"+rows;
+}
+function drawTimeline(){
+ const c=el.timeline,dpr=window.devicePixelRatio||1;
+ const w=c.clientWidth||700,h=c.clientHeight||82;
+ c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);
+ const x=c.getContext("2d");x.scale(dpr,dpr);
+ x.fillStyle="#0a0e16";x.fillRect(0,0,w,h);
+ const s=state.scores, dur=state.duration||1;
+ if(s.length){
+  for(let i=0;i<s.length;i++){
+   const bh=Math.max(1,Math.pow(Math.min(1,s[i]*2.2),.6)*(h-14)),px=i/s.length*w;
+   const t=Math.min(1,s[i]*2.2);
+   x.fillStyle=t<.25?"#39d98a":t<.55?"#ffbe4d":"#ff5470";
+   x.globalAlpha=.55+.45*t;x.fillRect(px,h-bh,Math.max(1,w/s.length),bh);
+  }
+  x.globalAlpha=1;
+ }
+ const a=clamp(state.inT/dur,0,1)*w,b=clamp(state.outT/dur,0,1)*w;
+ x.fillStyle="rgba(0,0,0,.55)";x.fillRect(0,0,a,h);x.fillRect(b,0,w-b,h);
+ x.fillStyle="rgba(255,138,61,.10)";x.fillRect(a,0,b-a,h);
+ x.strokeStyle="#ff8a3d";x.lineWidth=2;
+ x.beginPath();x.moveTo(a,0);x.lineTo(a,h);x.moveTo(b,0);x.lineTo(b,h);x.stroke();
+ x.fillStyle="#ff8a3d";x.beginPath();x.moveTo(a,0);x.lineTo(a-6,0);x.lineTo(a,8);x.fill();
+ x.beginPath();x.moveTo(b,0);x.lineTo(b+6,0);x.lineTo(b,8);x.fill();
+ const ph=clamp(state.playhead/dur,0,1)*w;
+ x.strokeStyle="#fff";x.lineWidth=1;x.globalAlpha=.8;x.beginPath();x.moveTo(ph,0);x.lineTo(ph,h);x.stroke();x.globalAlpha=1;
+ el.timeInfo.textContent=fmt(state.playhead)+" / "+fmt(dur);
+}
+window.addEventListener("resize",drawTimeline);
+(function(){
+ let mode=null;
+ function frac(e){const r=el.timeline.getBoundingClientRect();return clamp((e.clientX-r.left)/r.width,0,1);}
+ el.timeline.addEventListener("pointerdown",e=>{
+  const f=frac(e),a=state.inT/(state.duration||1),b=state.outT/(state.duration||1),r=el.timeline.getBoundingClientRect();
+  if(Math.abs(f* r.width-a*r.width)<9)mode="in";
+  else if(Math.abs(f*r.width-b*r.width)<9)mode="out";
+  else{mode="seek";showAt(f*(state.duration||1));}
+  el.timeline.setPointerCapture(e.pointerId);
+ });
+ el.timeline.addEventListener("pointermove",e=>{
+  if(!mode)return;const f=frac(e),t=f*(state.duration||1);
+  if(mode==="in"){state.inT=Math.min(t,state.outT-.05);el.inPoint.value=state.inT.toFixed(1);}
+  else if(mode==="out"){state.outT=Math.max(t,state.inT+.05);el.outPoint.value=state.outT.toFixed(1);}
+  else showAt(t);
+  syncLabels();drawTimeline();
+ });
+ el.timeline.addEventListener("pointerup",()=>{mode=null;});
+})();
+async function showAt(t){
+ if(!state.ready||state.busy||state.type!=="video")return;
+ t=clamp(t,0,Math.max(0,state.duration-.01));state.playhead=t;
+ const i=Math.round(t*state.fps);
+ const rawCtx=el.rawCanvas.getContext("2d",{willReadFrequently:true});
+ const clCtx=el.cleanCanvas.getContext("2d");
+ const tmp=document.createElement("canvas");tmp.width=state.PW;tmp.height=state.PH;
+ const tx=tmp.getContext("2d",{willReadFrequently:true});
+ await loadFrame(i,rawCtx);
+ el.scrubRaw.getContext("2d").drawImage(el.rawCanvas,0,0,160,90);
+ const prev=await loadFrame(i-1,tx);
+ const next=await loadFrame(i+1,tx);
+ const cur=await loadFrame(i,tx);
+ const p=P();
+ let seq=[prev,cur,next];
+ if(p.mode==="rainbow"){
+  seq=[];
+  for(let k=-p.radius;k<=p.radius;k++)seq.push(await loadFrame(i+k,tx));
+ }
+ const res=p.mode==="rainbow"?rainbowRepair(seq,state.PW,state.PH,p,state.osdMask)
+   :cleanFrame(prev,cur,next,state.PW,state.PH,p,state.osdMask,null);
+ if(!state.viewCache){state.viewCache={fuse:document.createElement("canvas"),up:document.createElement("canvas")};
+  state.viewCache.fctx=state.viewCache.fuse.getContext("2d",{willReadFrequently:true});
+  state.viewCache.ux=state.viewCache.up.getContext("2d",{willReadFrequently:true});}
+ const tmp2=document.createElement("canvas");tmp2.width=state.PW;tmp2.height=state.PH;
+ tmp2.getContext("2d").putImageData(res.img,0,0);
+ const pp=p.mode==="rainbow"?{...p,temporalDetail:false,denoise:0}:{...p};
+ const [svW,svH]=outDims(p);
+ if(p.filter==="superres"&&svW>state.PW){
+  // Viewer: drei bereits bereinigte Frames für die Fusion (kein Rohmaterial!)
+  if(p.mode==="rainbow"&&seq.length>=3){
+   pp.frames=[rainbowRepair(seq.slice(0,-1),state.PW,state.PH,p,state.osdMask).img,
+    res.img, rainbowRepair(seq.slice(1),state.PW,state.PH,p,state.osdMask).img];
+  }else{
+   pp.frames=[res.img];
+  }
+ }else if(p.filter==="superres")pp.filter="high";
+ const enhanced=enhanceFrame(tmp2,prev,cur,next,pp,svW,svH,state.viewCache);
+ const [cvW,cvH]=outDims(p);
+ clCtx.clearRect(0,0,cvW,cvH);clCtx.drawImage(enhanced,0,0,cvW,cvH);
+ el.scrubClean.getContext("2d").drawImage(el.cleanCanvas,0,0,160,90);
+ el.scrubLabR.textContent="Original · "+fmt(t);el.scrubLabC.textContent="Bereinigt · "+fmt(t);
+ drawTimeline();
+}
+function addResult(r){
+ const url=URL.createObjectURL(r.blob);state.dlURLs.push(url);
+ state.results.unshift({...r,url});renderResults();
+}
+function renderResults(){
+ el.resultCount.textContent=state.results.length?state.results.length+" Export"+(state.results.length>1?"e":""):"";
+ if(!state.results.length){el.results.innerHTML='<div class="emptyresults">Noch keine Exports vorhanden.</div>';return;}
+ el.results.innerHTML="";
+ state.results.forEach((r,i)=>{
+  const d=document.createElement("div");d.className="result";
+  d.innerHTML='<span class="nm">'+esc(r.name)+'</span><span class="meta">'+(r.blob.size/1048576).toFixed(2)+
+   ' MB · '+({preview:"Analyse",export:"Export",batch:"Stapel"}[r.kind]||"")+'</span>'+
+   '<a class="btn tiny primary" download="'+esc(r.name)+'" href="'+r.url+'">⬇ Speichern</a>'+
+   '<button class="btn tiny ghost">✕</button>';
+  d.querySelector("button").onclick=()=>{state.results.splice(i,1);renderResults();};
+  el.results.appendChild(d);
+ });
+}
+
+/* ---------------- controls ---------------- */
+el.setIn.onclick=()=>{state.inT=Math.min(state.playhead,state.outT-.05);el.inPoint.value=state.inT.toFixed(1);syncLabels();drawTimeline();};
+el.setOut.onclick=()=>{state.outT=Math.max(state.playhead,state.inT+.05);el.outPoint.value=state.outT.toFixed(1);syncLabels();drawTimeline();};
+el.resetTrim.onclick=()=>{state.inT=0;state.outT=state.duration;el.inPoint.value=0;el.outPoint.value=state.duration.toFixed(1);syncLabels();drawTimeline();};
+el.prevFrame.onclick=()=>showAt((Math.round(state.playhead*state.fps)-1)/state.fps);
+el.nextFrame.onclick=()=>showAt((Math.round(state.playhead*state.fps)+1)/state.fps);
+el.savePng.onclick=()=>{
+ const c=el.cleanCanvas;
+ if(!c.width||!state.ready){log("Kein Bild zum Speichern.");return;}
+ c.toBlob(b=>{ if(!b)return; const u=URL.createObjectURL(b),a=document.createElement("a");
+  a.href=u;a.download="dvr-nogdor-frame.png";a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);
+  log("Frame als PNG gespeichert ("+(b.size/1024).toFixed(0)+" KB)"); },"image/png");
+};
+el.csv.onclick=()=>{if(!state.csv)return;const u=URL.createObjectURL(new Blob([state.csv],{type:"text/csv"}));
+ const a=document.createElement("a");a.href=u;a.download="dvr-nogdor-statistik.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),5000);};
+el.jumpWorst.onclick=()=>showAt(state.worstIdx/state.fps);
+el.autoRun.onclick=async()=>{ if(state.busy||!state.ready)return;
+ applyAuto(); await runPass("preview"); await runPass("export"); };
+el.analyse.onclick=()=>runPass("preview");
+el.export.onclick=()=>runPass("export");
+async function waitReady(file,ms){
+ const t0=Date.now();
+ while(Date.now()-t0<ms){
+  if(state.ready&&state.fpsDone&&state.files[state.index]===file)return true;
+  await new Promise(r=>setTimeout(r,80));
+ }
+ return false;
+}
+el.batch.onclick=async()=>{
+ const vids=state.files.map((f,i)=>({f,i})).filter(x=>x.f.type==="video");
+ if(!vids.length){log("Keine Videos für Stapel vorhanden.");return;}
+ for(const x of vids){
+  if(x.i!==state.index||!state.ready)select(x.i);
+  if(!await waitReady(x.f,12000)){log("Übersprungen: "+x.f.file.name+" (nicht dekodierbar)");continue;}
+  await runPass("batch");
+ }
+ log("Stapel abgeschlossen: "+vids.length+" Dateien.");
+};
+el.abort.onclick=()=>{state.abort=true;el.progressText.textContent="Abbrechen …";};
+
+document.addEventListener("keydown",e=>{
+ if(["INPUT","SELECT","TEXTAREA"].includes(document.activeElement.tagName))return;
+ if(el.helpModal.classList.contains("on")&&e.key==="Escape"){el.helpModal.classList.remove("on");return;}
+ if(e.key==="ArrowLeft"){e.preventDefault();el.prevFrame.click();}
+ if(e.key==="ArrowRight"){e.preventDefault();el.nextFrame.click();}
+ if(e.key.toLowerCase()==="a")el.setIn.click();
+ if(e.key.toLowerCase()==="b")el.setOut.click();
+ if(e.key.toLowerCase()==="s")setSplit(!state.horiz);
+ if(e.key.toLowerCase()==="f")el.fullscreen.click();
+ if(e.key.toLowerCase()==="e"&&!state.busy)runPass("export");
+ if(e.key.toLowerCase()==="h")el.helpBtn.click();
+});
+
+/* ---------------- demo clip ---------------- */
+el.demo.onclick=async()=>{
+ if(state.busy)return;el.demo.disabled=true;log("Erzeuge Testclip …");
+ const c=document.createElement("canvas");c.width=640;c.height=360;const x=c.getContext("2d");
+ const types=["video/webm;codecs=vp8","video/webm"];const mime=types.find(t=>MediaRecorder.isTypeSupported(t))||"";
+ const stream=c.captureStream(30),rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
+ rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.start(200);
+ const t0=performance.now();
+ await new Promise(res=>{function draw(){const t=(performance.now()-t0)/1000;
+  const g=x.createLinearGradient(0,0,640,360);g.addColorStop(0,"#16324f");g.addColorStop(1,"#3a1d4f");
+  x.fillStyle=g;x.fillRect(0,0,640,360);x.fillStyle="#101820";
+  for(let i=0;i<9;i++){const px=((i*97+t*140)%760)-60;x.fillRect(px,160+Math.sin(t*2+i)*45,55,150);}
+  x.fillStyle="#e8eef7";x.font="bold 20px monospace";x.fillText("NOGDOR TEST  "+t.toFixed(1)+"s",20,30);
+  x.fillStyle="#ffbe4d";x.fillText("OSD 14.8V  42°",20,340);
+  if(Math.sin(t*3.1)>.45){const y=80+((t*173)%220),hue=(t*400)%360;
+   x.fillStyle="hsla("+hue+",95%,60%,.85)";x.fillRect(0,y,640,5+Math.sin(t*12)*4);
+   x.fillStyle="hsla("+((hue+90)%360)+",95%,65%,.7)";x.fillRect(120+(t*90)%300,y+8,180,3);}
+  if(Math.sin(t*5.3)>.85)for(let i=0;i<260;i++){x.fillStyle="rgba(255,255,255,"+Math.random()*.5+")";
+   x.fillRect(Math.random()*640,Math.random()*360,2,2);}
+  if(t>=6){rec.stop();res();}else requestAnimationFrame(draw);}draw();});
+ const blob=new Blob(chunks,{type:"video/webm"});
+ addFiles([new File([blob],"dvr-nogdor-testclip.webm",{type:"video/webm"})]);
+ el.demo.disabled=false;log("Testclip bereit.");
+};
+resetAll();
+</script>
+</body>
+</html>
